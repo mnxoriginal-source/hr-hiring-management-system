@@ -1,3 +1,4 @@
+import '../i18n/tr.dart';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -71,7 +72,7 @@ class ColumnChart extends StatelessWidget {
             touchTooltipData: BarTouchTooltipData(
               getTooltipColor: (_) => AppColors.navy,
               getTooltipItem: (g, _, rod, _) => BarTooltipItem(
-                '${points[g.x].label}\n${rod.toY.toStringAsFixed(0)} $valueLabel'.trim(),
+                tr('{0}\n{1} {2}', [points[g.x].label, rod.toY.toStringAsFixed(0), valueLabel]).trim(),
                 const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
               ),
             ),
@@ -106,13 +107,13 @@ class BarList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final shown = hideZero ? points.where((p) => p.value > 0).toList() : points;
-    if (shown.isEmpty) return Text('No data yet.', style: t.bodySmall);
+    if (shown.isEmpty) return Text(tr('No data yet.'), style: t.bodySmall);
     final maxV = shown.fold<double>(0, (m, p) => math.max(m, p.value));
     final color = _seriesColor(context);
     return Column(children: [
       for (final p in shown)
         Tooltip(
-          message: '${labelFor?.call(p.label) ?? p.label}: ${p.value.toStringAsFixed(0)}',
+          message: tr('{0}: {1}', [labelFor?.call(p.label) ?? p.label, p.value.toStringAsFixed(0)]),
           child: InkWell(
             onTap: onTap == null ? null : () => onTap!(p),
             borderRadius: BorderRadius.circular(6),

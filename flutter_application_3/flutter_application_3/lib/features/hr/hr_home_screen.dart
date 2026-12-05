@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,11 +25,11 @@ class HrHomeScreen extends ConsumerWidget {
       onRefresh: () => ref.refresh(hrDashboardProvider.future),
       children: [
         PageHeader(
-          title: 'Good to see you, ${user.fullName.split(' ').first}',
-          subtitle: 'What needs your attention across hiring today.',
+          title: tr('Good to see you, {0}', [user.fullName.split(' ').first]),
+          subtitle: tr('What needs your attention across hiring today.'),
           actions: [
-            OutlinedButton.icon(onPressed: () => context.go('/hr/hiring-requests/new'), icon: const Icon(Icons.add, size: 18), label: const Text('New hiring request')),
-            FilledButton.icon(onPressed: () => context.go('/hr/applications'), icon: const Icon(Icons.people_alt_outlined, size: 18), label: const Text('Review applicants')),
+            OutlinedButton.icon(onPressed: () => context.go('/hr/hiring-requests/new'), icon: const Icon(Icons.add, size: 18), label: Text(tr('New hiring request'))),
+            FilledButton.icon(onPressed: () => context.go('/hr/applications'), icon: const Icon(Icons.people_alt_outlined, size: 18), label: Text(tr('Review applicants'))),
           ],
         ),
         AsyncBody<Map<String, dynamic>>(
@@ -45,81 +46,81 @@ class HrHomeScreen extends ConsumerWidget {
               if (awaiting > 0)
                 _TodoRow(
                   icon: Icons.assignment_late_outlined,
-                  text: '$awaiting hiring ${awaiting == 1 ? 'request is' : 'requests are'} waiting for your review',
+                  text: awaiting == 1 ? tr('1 hiring request is waiting for your review') : tr('{0} hiring requests are waiting for your review', [awaiting]),
                   onTap: () => context.go('/hr/hiring-requests?awaiting=1'),
                 ),
               if (evals > 0)
                 _TodoRow(
                   icon: Icons.rate_review_outlined,
-                  text: '$evals interview ${evals == 1 ? 'scorecard needs' : 'scorecards need'} your evaluation',
+                  text: evals == 1 ? tr('1 interview scorecard needs your evaluation') : tr('{0} interview scorecards need your evaluation', [evals]),
                   onTap: () => context.go('/hr/interviews'),
                 ),
             ];
 
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (todo.isNotEmpty) ...[
-                SectionCard(title: 'Your to-do', child: Column(children: todo)),
+                SectionCard(title: tr('Your to-do'), child: Column(children: todo)),
                 const SizedBox(height: 16),
               ],
               ResponsiveGrid(minItemWidth: 170, children: [
-                StatTile(label: 'Active applications', value: '${d['activeApplications']}', icon: Icons.people_alt_outlined, emphasis: true,
+                StatTile(label: tr('Active applications'), value: '${d['activeApplications']}', icon: Icons.people_alt_outlined, emphasis: true,
                     onTap: () => context.go('/hr/applications')),
-                StatTile(label: 'New this week', value: '${d['newApplicationsLast7Days']}', icon: Icons.fiber_new_outlined),
-                StatTile(label: 'Open vacancies', value: '${d['openJobs']}', icon: Icons.work_outline, onTap: () => context.go('/hr/jobs')),
-                StatTile(label: 'Upcoming interviews', value: '${d['upcomingInterviewCount']}', icon: Icons.event_outlined,
+                StatTile(label: tr('New this week'), value: '${d['newApplicationsLast7Days']}', icon: Icons.fiber_new_outlined),
+                StatTile(label: tr('Open vacancies'), value: '${d['openJobs']}', icon: Icons.work_outline, onTap: () => context.go('/hr/jobs')),
+                StatTile(label: tr('Upcoming interviews'), value: '${d['upcomingInterviewCount']}', icon: Icons.event_outlined,
                     onTap: () => context.go('/hr/interviews')),
-                StatTile(label: 'Offers awaiting reply', value: '${d['offersAwaitingResponse']}', icon: Icons.mark_email_unread_outlined),
+                StatTile(label: tr('Offers awaiting reply'), value: '${d['offersAwaitingResponse']}', icon: Icons.mark_email_unread_outlined),
                 StatTile(
-                    label: 'Average time to hire',
-                    value: avg == null ? '—' : (avg < 1 ? 'Under 1 day' : '${avg.toStringAsFixed(avg < 10 ? 1 : 0)} days'),
+                    label: tr('Average time to hire'),
+                    value: avg == null ? '—' : (avg < 1 ? tr('Under 1 day') : tr('{0} days', [avg.toStringAsFixed(avg < 10 ? 1 : 0)])),
                     icon: Icons.timer_outlined,
-                    hint: 'Last 180 days'),
+                    hint: tr('Last 180 days')),
               ]),
               const SizedBox(height: 16),
               _Pair(
-                SectionCard(title: 'Applications per month', child: ColumnChart(points: chartPoints(d['applicationsPerMonth']), valueLabel: 'applications')),
+                SectionCard(title: tr('Applications per month'), child: ColumnChart(points: chartPoints(d['applicationsPerMonth']), valueLabel: tr('applications'))),
                 SectionCard(
-                  title: 'Active applications by stage',
+                  title: tr('Active applications by stage'),
                   child: BarList(points: chartPoints(d['applicationsByStage']), hideZero: true, labelFor: Fmt.enumLabel),
                 ),
               ),
               const SizedBox(height: 16),
               _Pair(
                 SectionCard(
-                  title: 'Upcoming interviews',
-                  trailing: TextButton(onPressed: () => context.go('/hr/interviews'), child: const Text('See all')),
+                  title: tr('Upcoming interviews'),
+                  trailing: TextButton(onPressed: () => context.go('/hr/interviews'), child: Text(tr('See all'))),
                   child: upcoming.isEmpty
-                      ? Text('No interviews scheduled.', style: t.bodySmall)
+                      ? Text(tr('No interviews scheduled.'), style: t.bodySmall)
                       : Column(children: [
                           for (final i in upcoming)
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               leading: Avatar(i.candidateName),
                               title: Text(i.candidateName),
-                              subtitle: Text('${Fmt.enumLabel(i.type)} for ${i.jobTitle}\n${Fmt.dateTime(i.start)}'),
+                              subtitle: Text(tr('{0} for {1}\n{2}', [Fmt.enumLabel(i.type), i.jobTitle, Fmt.dateTime(i.start)])),
                               isThreeLine: true,
                               onTap: () => context.go('/hr/interviews/${i.id}'),
                             ),
                         ]),
                 ),
                 SectionCard(
-                  title: 'Busiest open vacancies',
+                  title: tr('Busiest open vacancies'),
                   child: BarList(points: chartPoints(d['applicationsPerJob'])),
                 ),
               ),
               const SizedBox(height: 16),
               SectionCard(
-                title: 'Latest applications',
-                trailing: TextButton(onPressed: () => context.go('/hr/applications'), child: const Text('See all')),
+                title: tr('Latest applications'),
+                trailing: TextButton(onPressed: () => context.go('/hr/applications'), child: Text(tr('See all'))),
                 child: recent.isEmpty
-                    ? Text('No applications yet.', style: t.bodySmall)
+                    ? Text(tr('No applications yet.'), style: t.bodySmall)
                     : Column(children: [
                         for (final a in recent)
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             leading: Avatar(a.candidateName),
                             title: Text(a.candidateName),
-                            subtitle: Text('${a.jobTitle}, ${Fmt.relative(a.appliedAt)}'),
+                            subtitle: Text(tr('{0}, {1}', [a.jobTitle, Fmt.relative(a.appliedAt)])),
                             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                               if (a.screeningScore != null) ...[ScoreRing(score: a.screeningScore!, size: 34), const SizedBox(width: 10)],
                               StatusChip(a.stage),
@@ -156,7 +157,7 @@ class _TodoRow extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
         contentPadding: EdgeInsets.zero,
         leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(text),
+        title: Text(tr(text)),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       );

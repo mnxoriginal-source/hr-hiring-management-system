@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/appearance_buttons.dart';
 import '../../core/widgets/brand.dart';
 import '../../core/widgets/common.dart';
 import '../../l10n/app_localizations.dart';
@@ -13,15 +15,15 @@ import '../../l10n/app_localizations.dart';
 
 final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
-String? requiredValidator(String? v) => (v == null || v.trim().isEmpty) ? 'Required' : null;
+String? requiredValidator(String? v) => (v == null || v.trim().isEmpty) ? tr('Required') : null;
 String? emailValidator(String? v) =>
-    v == null || v.trim().isEmpty ? 'Required' : (_emailRe.hasMatch(v.trim()) ? null : 'Enter a valid email address');
+    v == null || v.trim().isEmpty ? tr('Required') : (_emailRe.hasMatch(v.trim()) ? null : tr('Enter a valid email address'));
 String? passwordValidator(String? v) {
-  if (v == null || v.isEmpty) return 'Required';
-  if (v.length < 8) return 'Use at least 8 characters';
-  if (!v.contains(RegExp(r'[A-Z]'))) return 'Add an uppercase letter';
-  if (!v.contains(RegExp(r'[a-z]'))) return 'Add a lowercase letter';
-  if (!v.contains(RegExp(r'[0-9]'))) return 'Add a number';
+  if (v == null || v.isEmpty) return tr('Required');
+  if (v.length < 8) return tr('Use at least 8 characters');
+  if (!v.contains(RegExp(r'[A-Z]'))) return tr('Add an uppercase letter');
+  if (!v.contains(RegExp(r'[a-z]'))) return tr('Add a lowercase letter');
+  if (!v.contains(RegExp(r'[0-9]'))) return tr('Add a number');
   return null;
 }
 
@@ -61,7 +63,12 @@ class AuthLayout extends StatelessWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
-        child: wide ? Row(children: [const Expanded(flex: 5, child: _BrandPanel()), Expanded(flex: 6, child: form)]) : form,
+        child: Stack(children: [
+          Positioned.fill(
+            child: wide ? Row(children: [const Expanded(flex: 5, child: _BrandPanel()), Expanded(flex: 6, child: form)]) : form,
+          ),
+          const PositionedDirectional(top: 8, end: 12, child: AppearanceButtons()),
+        ]),
       ),
     );
   }
@@ -89,7 +96,7 @@ class _BrandPanel extends StatelessWidget {
               style: t.headlineMedium?.copyWith(color: Colors.white, fontSize: 30, height: 1.25, fontWeight: FontWeight.w700)),
         ),
         const Spacer(),
-        Text('Requests, approvals, vacancies, screening, interviews, offers and onboarding.',
+        Text(tr('Requests, approvals, vacancies, screening, interviews, offers and onboarding.'),
             style: t.bodyMedium?.copyWith(color: Colors.white60)),
       ]),
     );
@@ -105,7 +112,7 @@ class _ConnectedPath extends StatelessWidget {
     Widget node(String label, Color color) => Column(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 14, height: 14, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(height: 8),
-          Text(label, style: t.labelMedium?.copyWith(color: Colors.white70)),
+          Text(tr(label), style: t.labelMedium?.copyWith(color: Colors.white70)),
         ]);
     Widget link() => const Expanded(
           child: Padding(
@@ -114,11 +121,11 @@ class _ConnectedPath extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 440),
       child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        node('Request', Colors.white),
+        node(tr('Request'), Colors.white),
         link(),
-        node('Vacancy', AppColors.blueOnDark),
+        node(tr('Vacancy'), AppColors.blueOnDark),
         link(),
-        node('Hire', AppColors.tealOnDark),
+        node(tr('Hire'), AppColors.tealOnDark),
       ]),
     );
   }
@@ -142,7 +149,7 @@ class _FormError extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
         const SizedBox(width: 10),
-        Expanded(child: Text(message!, style: const TextStyle(color: AppColors.danger))),
+        Expanded(child: Text(tr(message!), style: const TextStyle(color: AppColors.danger))),
       ]),
     );
   }
@@ -176,7 +183,7 @@ class _PasswordFieldState extends State<PasswordField> {
           helperText: widget.helper,
           helperMaxLines: 2,
           suffixIcon: IconButton(
-            tooltip: _hidden ? 'Show password' : 'Hide password',
+            tooltip: _hidden ? tr('Show password') : tr('Hide password'),
             icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
             onPressed: () => setState(() => _hidden = !_hidden),
           ),
@@ -205,9 +212,9 @@ class NotFoundScreen extends StatelessWidget {
         body: Center(
           child: EmptyState(
             icon: Icons.explore_off_outlined,
-            title: 'Page not found',
-            message: 'The address may be mistyped, or the page has moved.',
-            action: FilledButton(onPressed: () => context.go('/'), child: const Text('Go to home')),
+            title: tr('Page not found'),
+            message: tr('The address may be mistyped, or the page has moved.'),
+            action: FilledButton(onPressed: () => context.go('/'), child: Text(tr('Go to home'))),
           ),
         ),
       );
@@ -265,7 +272,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 8),
             Text(l.signInSubtitle, style: t.bodyMedium?.copyWith(color: t.bodySmall?.color)),
             const SizedBox(height: 28),
-            _FormError(_error ?? (expired ? 'Your session ended. Sign in again to continue.' : null)),
+            _FormError(_error ?? (expired ? tr('Your session ended. Sign in again to continue.') : null)),
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
@@ -454,9 +461,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Reset your password', style: t.headlineMedium),
+          Text(tr('Reset your password'), style: t.headlineMedium),
           const SizedBox(height: 8),
-          Text('Enter your account email. If it exists, we prepare a reset link for it.',
+          Text(tr('Enter your account email. If it exists, we prepare a reset link for it.'),
               style: t.bodyMedium?.copyWith(color: t.bodySmall?.color)),
           const SizedBox(height: 24),
           _FormError(_error),
@@ -464,21 +471,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: AppColors.teal.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-              child: Text('$_sent Delivery depends on the server\'s email configuration; contact your HR administrator if no email arrives.'),
+              child: Text(tr('{0} Delivery depends on the server\'s email configuration; contact your HR administrator if no email arrives.', [_sent])),
             )
           else ...[
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(labelText: tr('Email')),
               validator: emailValidator,
               onFieldSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 18),
-            FilledButton(onPressed: _busy ? null : _submit, child: const Text('Send reset link')),
+            FilledButton(onPressed: _busy ? null : _submit, child: Text(tr('Send reset link'))),
           ],
           const SizedBox(height: 12),
-          TextButton(onPressed: () => context.go('/login'), child: const Text('Back to sign in')),
+          TextButton(onPressed: () => context.go('/login'), child: Text(tr('Back to sign in'))),
         ]),
       ),
     );
@@ -526,32 +533,32 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Choose a new password', style: t.headlineMedium),
+          Text(tr('Choose a new password'), style: t.headlineMedium),
           const SizedBox(height: 8),
           Text(widget.email, style: t.bodyMedium?.copyWith(color: t.bodySmall?.color)),
           const SizedBox(height: 24),
           if (invalidLink)
-            const _FormError('This reset link is incomplete. Request a new one from the sign-in page.')
+            _FormError(tr('This reset link is incomplete. Request a new one from the sign-in page.'))
           else if (_done) ...[
-            const Text('Your password has been changed and every other session was signed out.'),
+            Text(tr('Your password has been changed and every other session was signed out.')),
             const SizedBox(height: 18),
-            FilledButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
+            FilledButton(onPressed: () => context.go('/login'), child: Text(tr('Sign in'))),
           ] else ...[
             _FormError(_error),
             PasswordField(
                 controller: _password,
-                label: 'New password',
+                label: tr('New password'),
                 helper: AppLocalizations.of(context).passwordRules,
                 validator: passwordValidator),
             const SizedBox(height: 14),
             PasswordField(
               controller: _confirm,
-              label: 'Confirm new password',
-              validator: (v) => v != _password.text ? 'Passwords do not match' : null,
+              label: tr('Confirm new password'),
+              validator: (v) => v != _password.text ? tr('Passwords do not match') : null,
               onSubmitted: (_) => _submit(),
             ),
             const SizedBox(height: 18),
-            FilledButton(onPressed: _busy ? null : _submit, child: const Text('Save new password')),
+            FilledButton(onPressed: _busy ? null : _submit, child: Text(tr('Save new password'))),
           ],
         ]),
       ),
@@ -583,7 +590,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       final forced = ref.read(sessionProvider).user?.mustChangePassword == true;
       await ref.read(sessionProvider.notifier).changePassword(_current.text, _next.text);
       if (!mounted) return;
-      showToast(context, 'Password changed. Other sessions were signed out.');
+      showToast(context, tr('Password changed. Other sessions were signed out.'));
       if (!forced && context.canPop()) context.pop();
     } catch (e) {
       setState(() => _error = errorMessage(e));
@@ -602,38 +609,38 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(forced ? 'Set your own password' : 'Change password', style: t.headlineMedium),
+          Text(forced ? tr('Set your own password') : tr('Change password'), style: t.headlineMedium),
           const SizedBox(height: 8),
           Text(
             forced
-                ? 'Your account was created with a temporary password. Replace it before you continue.'
-                : 'Changing your password signs you out everywhere else.',
+                ? tr('Your account was created with a temporary password. Replace it before you continue.')
+                : tr('Changing your password signs you out everywhere else.'),
             style: t.bodyMedium?.copyWith(color: t.bodySmall?.color),
           ),
           const SizedBox(height: 24),
           _FormError(_error),
-          PasswordField(controller: _current, label: forced ? 'Temporary password' : 'Current password', validator: requiredValidator),
+          PasswordField(controller: _current, label: forced ? tr('Temporary password') : tr('Current password'), validator: requiredValidator),
           const SizedBox(height: 14),
           PasswordField(
               controller: _next,
-              label: 'New password',
+              label: tr('New password'),
               helper: AppLocalizations.of(context).passwordRules,
               autofill: const [AutofillHints.newPassword],
-              validator: (v) => passwordValidator(v) ?? (v == _current.text ? 'Choose a different password' : null)),
+              validator: (v) => passwordValidator(v) ?? (v == _current.text ? tr('Choose a different password') : null)),
           const SizedBox(height: 14),
           PasswordField(
             controller: _confirm,
-            label: 'Confirm new password',
-            validator: (v) => v != _next.text ? 'Passwords do not match' : null,
+            label: tr('Confirm new password'),
+            validator: (v) => v != _next.text ? tr('Passwords do not match') : null,
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 20),
-          FilledButton(onPressed: _busy ? null : _submit, child: const Text('Save password')),
+          FilledButton(onPressed: _busy ? null : _submit, child: Text(tr('Save password'))),
           const SizedBox(height: 10),
           if (forced)
-            TextButton(onPressed: () => ref.read(sessionProvider.notifier).logout(), child: const Text('Sign out'))
+            TextButton(onPressed: () => ref.read(sessionProvider.notifier).logout(), child: Text(tr('Sign out')))
           else
-            TextButton(onPressed: () => context.canPop() ? context.pop() : context.go('/'), child: const Text('Cancel')),
+            TextButton(onPressed: () => context.canPop() ? context.pop() : context.go('/'), child: Text(tr('Cancel'))),
         ]),
       ),
     );

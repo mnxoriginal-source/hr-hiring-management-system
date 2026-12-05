@@ -1,3 +1,4 @@
+import '../i18n/tr.dart';
 import 'package:dio/dio.dart';
 
 /// A failed API call, carrying the server's ProblemDetails (title / detail / code / field errors).
@@ -29,8 +30,8 @@ class ApiException implements Exception {
       final timedOut = e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.receiveTimeout;
       return ApiException(
         message: timedOut
-            ? 'The server took too long to respond. Check your connection and try again.'
-            : 'Cannot reach the server. Check your connection and try again.',
+            ? tr('The server took too long to respond. Check your connection and try again.')
+            : tr('Cannot reach the server. Check your connection and try again.'),
       );
     }
     final status = response.statusCode;
@@ -51,14 +52,14 @@ class ApiException implements Exception {
       }
     }
     final fallback = switch (status) {
-      400 => 'Some of the information is not valid. Review the highlighted fields.',
-      401 => 'Your session has ended. Sign in again.',
-      403 => 'You do not have permission to do this.',
-      404 => 'This item was not found or is no longer available.',
-      409 => 'This action conflicts with the current state. Refresh and try again.',
-      413 => 'The file is too large.',
-      429 => 'Too many requests. Wait a moment and try again.',
-      _ => 'Something went wrong on the server. Try again later.',
+      400 => tr('Some of the information is not valid. Review the highlighted fields.'),
+      401 => tr('Your session has ended. Sign in again.'),
+      403 => tr('You do not have permission to do this.'),
+      404 => tr('This item was not found or is no longer available.'),
+      409 => tr('This action conflicts with the current state. Refresh and try again.'),
+      413 => tr('The file is too large.'),
+      429 => tr('Too many requests. Wait a moment and try again.'),
+      _ => tr('Something went wrong on the server. Try again later.'),
     };
     var message = detail ?? (fields.isNotEmpty ? fields.values.first.first : null) ?? title ?? fallback;
     if (status == 400 && detail == null && fields.isEmpty && title != null) message = title;
@@ -73,4 +74,4 @@ String errorMessage(Object error) => error is ApiException
     ? error.message
     : error is DioException
         ? ApiException.fromDio(error).message
-        : 'Something unexpected happened. Try again.';
+        : tr('Something unexpected happened. Try again.');

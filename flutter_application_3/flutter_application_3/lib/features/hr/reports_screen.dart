@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -49,8 +50,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     await runAction(context, () async {
       final f = await api.download('/api/reports/export', query: {..._query(_params), 'format': format});
       final saved = await saveBytes(f.bytes, f.fileName, f.contentType);
-      if (!saved) throw Exception('The file was not saved.');
-    }, success: format == 'Pdf' ? 'PDF ready' : 'Excel file ready');
+      if (!saved) throw Exception(tr('The file was not saved.'));
+    }, success: format == tr('Pdf') ? tr('PDF ready') : tr('Excel file ready'));
   }
 
   @override
@@ -60,11 +61,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final t = Theme.of(context).textTheme;
     return PageBody(maxWidth: 1400, children: [
       PageHeader(
-        title: 'Reports',
-        subtitle: 'The table, the PDF and the Excel file are built from the same query.',
+        title: tr('Reports'),
+        subtitle: tr('The table, the PDF and the Excel file are built from the same query.'),
         actions: [
-          BusyButton(label: 'Export Excel', icon: Icons.table_chart_outlined, outlined: true, onPressed: () => _export('Excel')),
-          BusyButton(label: 'Export PDF', icon: Icons.picture_as_pdf_outlined, onPressed: () => _export('Pdf')),
+          BusyButton(label: tr('Export Excel'), icon: Icons.table_chart_outlined, outlined: true, onPressed: () => _export(tr('Excel'))),
+          BusyButton(label: tr('Export PDF'), icon: Icons.picture_as_pdf_outlined, onPressed: () => _export(tr('Pdf'))),
         ],
       ),
       Wrap(spacing: 10, runSpacing: 10, children: [
@@ -72,21 +73,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           width: 220,
           child: DropdownButtonFormField<String>(
             initialValue: _type,
-            decoration: const InputDecoration(labelText: 'Report'),
-            items: [for (final e in reportTypes.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
+            decoration: InputDecoration(labelText: tr('Report')),
+            items: [for (final e in reportTypes.entries) DropdownMenuItem(value: e.key, child: Text(tr(e.value)))],
             onChanged: (v) => setState(() => _type = v!),
           ),
         ),
-        SizedBox(width: 180, child: DateField(label: 'From', value: _from, onChanged: (d) => setState(() => _from = d))),
-        SizedBox(width: 180, child: DateField(label: 'To', value: _to, onChanged: (d) => setState(() => _to = d))),
+        SizedBox(width: 180, child: DateField(label: tr('From'), value: _from, onChanged: (d) => setState(() => _from = d))),
+        SizedBox(width: 180, child: DateField(label: tr('To'), value: _to, onChanged: (d) => setState(() => _to = d))),
         SizedBox(
           width: 220,
           child: DropdownButtonFormField<int?>(
             initialValue: _dept,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Department'),
+            decoration: InputDecoration(labelText: tr('Department')),
             items: [
-              const DropdownMenuItem<int?>(value: null, child: Text('All departments')),
+              DropdownMenuItem<int?>(value: null, child: Text(tr('All departments'))),
               for (final d in depts) DropdownMenuItem<int?>(value: d.id, child: Text(d.name)),
             ],
             onChanged: (v) => setState(() => _dept = v),
@@ -106,13 +107,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ],
           SectionCard(
             title: r.title,
-            trailing: Text('${r.rows.length} rows', style: t.bodySmall),
+            trailing: Text(tr('{0} rows', [r.rows.length]), style: t.bodySmall),
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(r.subtitle, style: t.bodySmall),
               const SizedBox(height: 8),
               if (r.rows.isEmpty)
-                const EmptyState(icon: Icons.insert_chart_outlined, title: 'No rows for these filters', message: 'Widen the date range or choose all departments.')
+                EmptyState(icon: Icons.insert_chart_outlined, title: tr('No rows for these filters'), message: tr('Widen the date range or choose all departments.'))
               else
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -130,7 +131,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               if (r.rows.length > 500)
                 Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Text('Showing the first 500 rows. The exports contain all ${r.rows.length}.', style: t.bodySmall),
+                  child: Text(tr('Showing the first 500 rows. The exports contain all {0}.', [r.rows.length]), style: t.bodySmall),
                 ),
             ]),
           ),

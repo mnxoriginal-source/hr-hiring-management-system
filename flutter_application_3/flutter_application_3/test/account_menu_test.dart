@@ -50,6 +50,11 @@ void main() {
     expect(find.text('Sign out'), findsOneWidget);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
+    // A confirmation dialog appears first; nothing happens until it is confirmed.
+    expect(find.text('Sign out?'), findsOneWidget);
+    expect(fake.logouts, 0);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.pumpAndSettle();
     expect(fake.logouts, 1);
   });
 
@@ -82,6 +87,11 @@ void main() {
     tester.view.physicalSize = const Size(700, 900);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    // A confirmation dialog appears first; nothing happens until it is confirmed.
+    expect(find.text('Sign out?'), findsOneWidget);
+    expect(fake.logouts, 0);
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
     expect(fake.logouts, 1);
   });

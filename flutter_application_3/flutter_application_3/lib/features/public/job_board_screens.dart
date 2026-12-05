@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -91,10 +92,10 @@ class _JobBoardScreenState extends ConsumerState<JobBoardScreen> {
     return PageBody(
       onRefresh: () => ref.refresh(publicJobsProvider(_filter).future),
       children: [
-        Text('Open vacancies', style: t.displaySmall),
+        Text(tr('Open vacancies'), style: t.displaySmall),
         const SizedBox(height: 8),
         Text(
-          signedIn ? 'Apply with the CV on your profile and follow each application from your dashboard.' : 'Browse freely. Create an account when you are ready to apply.',
+          signedIn ? tr('Apply with the CV on your profile and follow each application from your dashboard.') : tr('Browse freely. Create an account when you are ready to apply.'),
           style: t.bodyLarge?.copyWith(color: t.bodySmall?.color),
         ),
         const SizedBox(height: 24),
@@ -103,7 +104,7 @@ class _JobBoardScreenState extends ConsumerState<JobBoardScreen> {
             width: 340,
             child: TextField(
               controller: _search,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Job title, skill or keyword'),
+              decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Job title, skill or keyword')),
               onChanged: (v) {
                 _debounce?.cancel();
                 _debounce = Timer(const Duration(milliseconds: 350), () => setState(() => _filter = _filter.copyWith(search: v)));
@@ -111,19 +112,19 @@ class _JobBoardScreenState extends ConsumerState<JobBoardScreen> {
             ),
           ),
           _Dropdown<int>(
-            hint: 'All departments',
+            hint: tr('All departments'),
             value: _filter.departmentId,
             items: {for (final d in depts) d.id: d.name},
             onChanged: (v) => setState(() => _filter = _filter.copyWith(departmentId: () => v)),
           ),
           _Dropdown<String>(
-            hint: 'Any work mode',
+            hint: tr('Any work mode'),
             value: _filter.workMode,
             items: const {'OnSite': 'On-site', 'Remote': 'Remote', 'Hybrid': 'Hybrid'},
             onChanged: (v) => setState(() => _filter = _filter.copyWith(workMode: () => v)),
           ),
           _Dropdown<String>(
-            hint: 'Any contract',
+            hint: tr('Any contract'),
             value: _filter.employmentType,
             items: const {
               'FullTime': 'Full time',
@@ -141,14 +142,14 @@ class _JobBoardScreenState extends ConsumerState<JobBoardScreen> {
           onRetry: () => ref.invalidate(publicJobsProvider(_filter)),
           builder: (page) {
             if (page.items.isEmpty) {
-              return const EmptyState(
+              return EmptyState(
                 icon: Icons.work_off_outlined,
-                title: 'No vacancies match these filters',
-                message: 'Clear a filter or try a broader keyword.',
+                title: tr('No vacancies match these filters'),
+                message: tr('Clear a filter or try a broader keyword.'),
               );
             }
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('${page.totalCount} ${page.totalCount == 1 ? 'vacancy' : 'vacancies'}', style: t.labelMedium),
+              Text(page.totalCount == 1 ? tr('1 vacancy') : tr('{0} vacancies', [page.totalCount]), style: t.labelMedium),
               const SizedBox(height: 12),
               ResponsiveGrid(minItemWidth: 340, children: [for (final j in page.items) JobCard(job: j)]),
               Pager(
@@ -181,7 +182,7 @@ class _Dropdown<T> extends StatelessWidget {
           decoration: const InputDecoration(),
           items: [
             DropdownMenuItem<T?>(value: null, child: Text(hint)),
-            for (final e in items.entries) DropdownMenuItem<T?>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
+            for (final e in items.entries) DropdownMenuItem<T?>(value: e.key, child: Text(tr(e.value), overflow: TextOverflow.ellipsis)),
           ],
           onChanged: onChanged,
         ),
@@ -211,17 +212,17 @@ class JobCard extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(job.title, style: t.titleLarge),
                   const SizedBox(height: 4),
-                  Text('${job.departmentName}, ${job.location}', style: t.bodySmall),
+                  Text(tr('{0}, {1}', [job.departmentName, job.location]), style: t.bodySmall),
                 ]),
               ),
               if (isCandidate)
                 IconButton(
-                  tooltip: job.isSaved ? 'Remove from saved' : 'Save for later',
+                  tooltip: job.isSaved ? tr('Remove from saved') : tr('Save for later'),
                   icon: Icon(job.isSaved ? Icons.bookmark : Icons.bookmark_outline, color: job.isSaved ? AppColors.blue : null),
                   onPressed: () async {
                     final api = ref.read(apiClientProvider);
                     await runAction(context, () => job.isSaved ? api.delete('/api/jobs/${job.id}/save') : api.post('/api/jobs/${job.id}/save'),
-                        success: job.isSaved ? 'Removed from saved jobs' : 'Saved');
+                        success: job.isSaved ? tr('Removed from saved jobs') : tr('Saved'));
                     ref.invalidate(publicJobsProvider);
                     onChanged?.call();
                   },
@@ -240,10 +241,10 @@ class JobCard extends ConsumerWidget {
             const SizedBox(height: 14),
             Text(
               !job.isAcceptingApplications
-                  ? 'Not accepting applications'
+                  ? tr('Not accepting applications')
                   : deadline == null
-                      ? 'Open until filled'
-                      : 'Apply by ${Fmt.date(deadline)}',
+                      ? tr('Open until filled')
+                      : tr('Apply by {0}', [Fmt.date(deadline)]),
               style: t.labelMedium?.copyWith(color: job.isAcceptingApplications ? AppColors.teal : AppColors.slate),
             ),
           ]),
@@ -261,7 +262,7 @@ class _Meta extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 15, color: AppColors.slate),
         const SizedBox(width: 4),
-        Text(text, style: Theme.of(context).textTheme.bodySmall),
+        Text(tr(text), style: Theme.of(context).textTheme.bodySmall),
       ]);
 }
 
@@ -280,7 +281,7 @@ class JobDetailScreen extends ConsumerWidget {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton.icon(onPressed: () => context.go('/jobs'), icon: const Icon(Icons.arrow_back, size: 18), label: const Text('All vacancies')),
+          child: TextButton.icon(onPressed: () => context.go('/jobs'), icon: const Icon(Icons.arrow_back, size: 18), label: Text(tr('All vacancies'))),
         ),
         const SizedBox(height: 8),
         AsyncBody<Job>(
@@ -289,29 +290,29 @@ class JobDetailScreen extends ConsumerWidget {
           builder: (j) {
             final applyPanel = _ApplyPanel(job: j, user: user);
             final details = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SectionCard(title: 'About the role', child: Text(j.description, style: t.bodyLarge)),
+              SectionCard(title: tr('About the role'), child: Text(j.description, style: t.bodyLarge)),
               if (j.responsibilities != null) ...[
                 const SizedBox(height: 16),
-                SectionCard(title: 'Responsibilities', child: Text(j.responsibilities!, style: t.bodyLarge)),
+                SectionCard(title: tr('Responsibilities'), child: Text(j.responsibilities!, style: t.bodyLarge)),
               ],
               if (j.qualifications != null) ...[
                 const SizedBox(height: 16),
-                SectionCard(title: 'Qualifications', child: Text(j.qualifications!, style: t.bodyLarge)),
+                SectionCard(title: tr('Qualifications'), child: Text(j.qualifications!, style: t.bodyLarge)),
               ],
               const SizedBox(height: 16),
               SectionCard(
-                title: 'Skills',
+                title: tr('Skills'),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 6, runSpacing: 6, children: [for (final s in j.skills.where((s) => s.isRequired)) TagChip(s.name)]),
                   if (j.skills.any((s) => !s.isRequired)) ...[
                     const SizedBox(height: 12),
-                    Text('Nice to have', style: t.labelMedium),
+                    Text(tr('Nice to have'), style: t.labelMedium),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 6, children: [for (final s in j.skills.where((s) => !s.isRequired)) TagChip(s.name, muted: false)]),
                   ],
                   if (j.requiredCertifications.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    Text('Certifications', style: t.labelMedium),
+                    Text(tr('Certifications'), style: t.labelMedium),
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 6, children: [for (final c in j.requiredCertifications) TagChip(c)]),
                   ],
@@ -321,7 +322,7 @@ class JobDetailScreen extends ConsumerWidget {
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(j.title, style: t.displaySmall),
               const SizedBox(height: 8),
-              Text('${j.departmentName}, ${j.location}', style: t.bodyLarge?.copyWith(color: t.bodySmall?.color)),
+              Text(tr('{0}, {1}', [j.departmentName, j.location]), style: t.bodyLarge?.copyWith(color: t.bodySmall?.color)),
               const SizedBox(height: 24),
               if (Breakpoints.isWide(context))
                 Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -350,35 +351,35 @@ class _ApplyPanel extends ConsumerWidget {
     if (user == null) {
       action = FilledButton(
         onPressed: job.isAcceptingApplications ? () => context.go('/login?from=${Uri.encodeComponent('/jobs/${job.id}')}') : null,
-        child: const Text('Sign in to apply'),
+        child: Text(tr('Sign in to apply')),
       );
     } else if (!user!.isCandidate) {
-      action = OutlinedButton(onPressed: () => context.go('/hr/jobs/${job.id}'), child: const Text('Open in vacancy management'));
+      action = OutlinedButton(onPressed: () => context.go('/hr/jobs/${job.id}'), child: Text(tr('Open in vacancy management')));
     } else if (job.myApplicationId != null) {
       action = FilledButton.tonal(
         onPressed: () => context.go('/candidate/applications/${job.myApplicationId}'),
-        child: const Text('View my application'),
+        child: Text(tr('View my application')),
       );
     } else {
       action = FilledButton(
         onPressed: job.isAcceptingApplications ? () => ApplyDialog.show(context, ref, job) : null,
-        child: const Text('Apply for this job'),
+        child: Text(tr('Apply for this job')),
       );
     }
     return SectionCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         InfoRow('Contract', Fmt.enumLabel(job.employmentType)),
-        InfoRow('Work mode', Fmt.enumLabel(job.workMode)),
-        InfoRow('Experience', job.minExperienceYears == 0 ? 'Any' : '${job.minExperienceYears}+ years'),
-        InfoRow('Education', Fmt.enumLabel(job.educationLevel)),
-        InfoRow('Salary', Fmt.salary(job.salaryMin, job.salaryMax, job.currency)),
-        InfoRow('Openings', '${job.openings}'),
-        InfoRow('Deadline', job.applicationDeadline == null ? 'Open until filled' : Fmt.date(job.applicationDeadline)),
+        InfoRow(tr('Work mode'), Fmt.enumLabel(job.workMode)),
+        InfoRow(tr('Experience'), job.minExperienceYears == 0 ? tr('Any') : tr('{0}+ years', [job.minExperienceYears])),
+        InfoRow(tr('Education'), Fmt.enumLabel(job.educationLevel)),
+        InfoRow(tr('Salary'), Fmt.salary(job.salaryMin, job.salaryMax, job.currency)),
+        InfoRow(tr('Openings'), '${job.openings}'),
+        InfoRow(tr('Deadline'), job.applicationDeadline == null ? tr('Open until filled') : Fmt.date(job.applicationDeadline)),
         const SizedBox(height: 16),
         action,
         if (!job.isAcceptingApplications) ...[
           const SizedBox(height: 8),
-          Text('This vacancy is no longer accepting applications.', style: t.bodySmall, textAlign: TextAlign.center),
+          Text(tr('This vacancy is no longer accepting applications.'), style: t.bodySmall, textAlign: TextAlign.center),
         ],
       ]),
     );
@@ -394,7 +395,7 @@ class ApplyDialog extends ConsumerStatefulWidget {
     final applied = await showDialog<int>(context: context, builder: (_) => ApplyDialog(job: job));
     if (applied != null && context.mounted) {
       ref.invalidate(jobDetailProvider(job.id));
-      showToast(context, 'Application submitted');
+      showToast(context, tr('Application submitted'));
       context.go('/candidate/applications/$applied');
     }
   }
@@ -436,12 +437,12 @@ class _ApplyDialogState extends ConsumerState<ApplyDialog> {
     final cvs = ref.watch(myCvsProvider);
     final t = Theme.of(context).textTheme;
     return AlertDialog(
-      title: Text('Apply for ${widget.job.title}'),
+      title: Text(tr('Apply for {0}', [widget.job.title])),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Text('CV to send', style: t.titleSmall),
+            Text(tr('CV to send'), style: t.titleSmall),
             const SizedBox(height: 8),
             cvs.when(
               loading: () => const LinearProgressIndicator(),
@@ -452,8 +453,8 @@ class _ApplyDialogState extends ConsumerState<ApplyDialog> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
                     child: Row(children: [
-                      const Expanded(child: Text('You have no CV yet. You can apply now and attach one later, or upload it first.')),
-                      TextButton(onPressed: () => context.go('/candidate/profile'), child: const Text('Upload CV')),
+                      Expanded(child: Text(tr('You have no CV yet. You can apply now and attach one later, or upload it first.'))),
+                      TextButton(onPressed: () => context.go('/candidate/profile'), child: Text(tr('Upload CV'))),
                     ]),
                   );
                 }
@@ -467,7 +468,7 @@ class _ApplyDialogState extends ConsumerState<ApplyDialog> {
                         value: cv.id,
                         contentPadding: EdgeInsets.zero,
                         title: Text(cv.fileName, overflow: TextOverflow.ellipsis),
-                        subtitle: Text('${Fmt.fileSize(cv.sizeBytes)}, uploaded ${Fmt.date(cv.uploadedAt)}${cv.isCurrent ? ' (current)' : ''}'),
+                        subtitle: Text(tr(cv.isCurrent ? '{0}, uploaded {1} (current)' : '{0}, uploaded {1}', [Fmt.fileSize(cv.sizeBytes), Fmt.date(cv.uploadedAt)])),
                       ),
                   ]),
                 );
@@ -478,15 +479,15 @@ class _ApplyDialogState extends ConsumerState<ApplyDialog> {
               controller: _cover,
               maxLines: 5,
               maxLength: 4000,
-              decoration: const InputDecoration(labelText: 'Cover letter (optional)', alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: tr('Cover letter (optional)'), alignLabelWithHint: true),
             ),
             if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.danger)),
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: const Text('Cancel')),
-        FilledButton(onPressed: _busy ? null : _submit, child: const Text('Submit application')),
+        TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: _busy ? null : _submit, child: Text(tr('Submit application'))),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import '../i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import '../../features/notifications/notifications_screen.dart';
 import '../../models/models.dart';
 import '../providers.dart';
 import '../theme/app_colors.dart';
+import 'appearance_buttons.dart';
 import 'brand.dart';
 import 'common.dart';
 
@@ -123,10 +125,10 @@ class _SidebarContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final roleLine = user.isAdmin
-        ? 'Administrator'
+        ? tr('Administrator')
         : user.isHr
-            ? (user.permissions.isEmpty ? 'HR' : 'HR · ${user.permissions.map(Permissions.label).join(', ')}')
-            : 'Candidate';
+            ? (user.permissions.isEmpty ? tr('HR') : '${tr('HR')} · ${user.permissions.map(Permissions.label).join(tr(', '))}')
+            : tr('Candidate');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Padding(padding: EdgeInsets.fromLTRB(22, 26, 16, 26), child: BrandLockup(onDark: true)),
       Expanded(
@@ -200,7 +202,7 @@ class _NavTile extends StatelessWidget {
               Icon(item.icon, size: 20, color: active ? Colors.white : Colors.white60),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(item.label,
+                child: Text(tr(item.label),
                     style: t.bodyMedium?.copyWith(
                         color: active ? Colors.white : Colors.white70, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
               ),
@@ -235,16 +237,17 @@ class _TopBar extends ConsumerWidget {
         if (showMenu)
           Builder(
             builder: (c) => IconButton(
-              tooltip: 'Menu',
+              tooltip: tr('Menu'),
               icon: const Icon(Icons.menu),
               onPressed: () => Scaffold.of(c).openDrawer(),
             ),
           ),
         if (showMenu) const BrandMark(size: 26),
         const SizedBox(width: 8),
-        Expanded(child: Text(showMenu ? title : '', style: Theme.of(context).textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
+        Expanded(child: Text(showMenu ? tr(title) : '', style: Theme.of(context).textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
+        const AppearanceButtons(),
         IconButton(
-          tooltip: unread == 0 ? 'Notifications' : '$unread unread notifications',
+          tooltip: unread == 0 ? tr('Notifications') : tr('{0} unread notifications', [unread]),
           onPressed: () async {
             await NotificationsSheet.show(context);
             ref.invalidate(unreadCountProvider);
@@ -257,7 +260,7 @@ class _TopBar extends ConsumerWidget {
           ),
         ),
         PopupMenuButton<void>(
-          tooltip: 'Account',
+          tooltip: tr('Account'),
           position: PopupMenuPosition.under,
           icon: CircleAvatar(
             radius: 16,
@@ -278,15 +281,27 @@ class _TopBar extends ConsumerWidget {
             // still work if the shell is rebuilt (e.g. a layout switch) while the menu is open;
             // PopupMenuButton.onSelected is silently skipped once the button has been unmounted.
             PopupMenuItem(onTap: () => router.push('/change-password'), child: const _MenuRow(Icons.key_outlined, 'Change password')),
-            PopupMenuItem(onTap: () => container.read(sessionProvider.notifier).logout(), child: const _MenuRow(Icons.logout, 'Sign out')),
             PopupMenuItem(
               onTap: () async {
                 final ctx = router.routerDelegate.navigatorKey.currentContext;
                 if (ctx == null) return;
                 if (await confirmAction(ctx,
-                    title: 'Sign out on all devices?',
-                    message: 'Every active session for your account, including this one, will be ended.',
-                    confirmLabel: 'Sign out everywhere')) {
+                    title: tr('Sign out?'),
+                    message: tr('You will need your email and password to sign in again.'),
+                    confirmLabel: tr('Sign out'))) {
+                  await container.read(sessionProvider.notifier).logout();
+                }
+              },
+              child: const _MenuRow(Icons.logout, 'Sign out'),
+            ),
+            PopupMenuItem(
+              onTap: () async {
+                final ctx = router.routerDelegate.navigatorKey.currentContext;
+                if (ctx == null) return;
+                if (await confirmAction(ctx,
+                    title: tr('Sign out on all devices?'),
+                    message: tr('Every active session for your account, including this one, will be ended.'),
+                    confirmLabel: tr('Sign out everywhere'))) {
                   await container.read(sessionProvider.notifier).logout(everywhere: true);
                 }
               },
@@ -304,7 +319,7 @@ class _MenuRow extends StatelessWidget {
   final IconData icon;
   final String label;
   @override
-  Widget build(BuildContext context) => Row(children: [Icon(icon, size: 20), const SizedBox(width: 12), Text(label)]);
+  Widget build(BuildContext context) => Row(children: [Icon(icon, size: 20), const SizedBox(width: 12), Text(tr(label))]);
 }
 
 /// Frame for anonymous visitors browsing the job board.
@@ -325,9 +340,10 @@ class _PublicFrame extends StatelessWidget {
             child: Row(children: [
               InkWell(onTap: () => context.go('/jobs'), child: BrandLockup(compact: compact)),
               const Spacer(),
-              TextButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
+              const AppearanceButtons(),
+              TextButton(onPressed: () => context.go('/login'), child: Text(tr('Sign in'))),
               const SizedBox(width: 6),
-              FilledButton(onPressed: () => context.go('/register'), child: Text(compact ? 'Join' : 'Create account')),
+              FilledButton(onPressed: () => context.go('/register'), child: Text(compact ? tr('Join') : tr('Create account'))),
             ]),
           ),
           Expanded(child: child),

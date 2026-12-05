@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,14 +41,14 @@ class _NotificationListState extends ConsumerState<NotificationList> {
     final api = ref.read(apiClientProvider);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
-        FilterChip(label: const Text('Unread only'), selected: _unreadOnly, onSelected: (v) => setState(() => _unreadOnly = v)),
+        FilterChip(label: Text(tr('Unread only')), selected: _unreadOnly, onSelected: (v) => setState(() => _unreadOnly = v)),
         const Spacer(),
         TextButton(
           onPressed: () async {
-            await runAction(context, () => api.post('/api/notifications/read-all'), success: 'All notifications marked as read');
+            await runAction(context, () => api.post('/api/notifications/read-all'), success: tr('All notifications marked as read'));
             ref.invalidate(notificationsProvider);
           },
-          child: const Text('Mark all as read'),
+          child: Text(tr('Mark all as read')),
         ),
       ]),
       const SizedBox(height: 8),
@@ -55,7 +56,7 @@ class _NotificationListState extends ConsumerState<NotificationList> {
         value: data,
         onRetry: () => ref.invalidate(notificationsProvider(_unreadOnly)),
         builder: (page) => page.items.isEmpty
-            ? const EmptyState(icon: Icons.notifications_none, title: 'You are all caught up', message: 'Updates about your work appear here.')
+            ? EmptyState(icon: Icons.notifications_none, title: tr('You are all caught up'), message: tr('Updates about your work appear here.'))
             : Column(children: [
                 for (final n in page.items)
                   ListTile(
@@ -65,7 +66,7 @@ class _NotificationListState extends ConsumerState<NotificationList> {
                       child: Icon(_iconFor(n.type), size: 20, color: n.isRead ? AppColors.slate : AppColors.blue),
                     ),
                     title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.w500 : FontWeight.w700)),
-                    subtitle: Text('${n.message}\n${Fmt.relative(n.createdAt)}'),
+                    subtitle: Text(tr('{0}\n{1}', [n.message, Fmt.relative(n.createdAt)])),
                     isThreeLine: true,
                     trailing: n.isRead ? null : Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.blue, shape: BoxShape.circle)),
                     onTap: () async {
@@ -94,8 +95,8 @@ class NotificationsSheet {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Expanded(child: Text('Notifications', style: Theme.of(c).textTheme.titleLarge)),
-              IconButton(tooltip: 'Close', onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close)),
+              Expanded(child: Text(tr('Notifications'), style: Theme.of(c).textTheme.titleLarge)),
+              IconButton(tooltip: tr('Close'), onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close)),
             ]),
             const SizedBox(height: 8),
             Expanded(child: SingleChildScrollView(child: NotificationList(onOpen: () => Navigator.pop(c)))),
@@ -105,7 +106,7 @@ class NotificationsSheet {
       return showGeneralDialog(
         context: context,
         barrierDismissible: true,
-        barrierLabel: 'Close notifications',
+        barrierLabel: tr('Close notifications'),
         pageBuilder: (c, _, _) => Align(
           alignment: Alignment.centerRight,
           child: Material(
@@ -128,5 +129,5 @@ class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
   @override
   Widget build(BuildContext context) =>
-      const PageBody(maxWidth: 760, children: [PageHeader(title: 'Notifications'), NotificationList()]);
+      PageBody(maxWidth: 760, children: [PageHeader(title: tr('Notifications')), NotificationList()]);
 }

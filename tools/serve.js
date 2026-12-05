@@ -43,16 +43,25 @@ http.createServer((req, res) => {
   fs.stat(file, (err, st) => {
     if (err) file = path.join(root, 'index.html'); // SPA fallback
     else if (st.isDirectory()) file = path.join(file, 'index.html');
-    fs.readFile(file, (e, data) => {
-      if (e) { res.writeHead(404); return res.end('not found'); }
+    fs.stat(file, (se, fst) => {
+      if (se) { res.writeHead(404); return res.end('not found'); }
+      // Flutter web file names carry no version, so the browser must check every file on each load.
+      // The ETag lets it reuse its copy (304) until a rebuild changes the file.
+      const etag = `"${fst.size.toString(16)}-${Math.floor(fst.mtimeMs).toString(16)}"`;
       const ext = path.extname(file);
-      res.writeHead(200, {
+      const headers = {
         'Content-Type': types[ext] || 'application/octet-stream',
-        'Cache-Control': ext === '.html' || file.endsWith('flutter_bootstrap.js') || file.endsWith('flutter_service_worker.js') ? 'no-cache' : 'public, max-age=3600',
+        'Cache-Control': 'no-cache',
+        ETag: etag,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
+      };
+      if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+      fs.readFile(file, (e, data) => {
+        if (e) { res.writeHead(404); return res.end('not found'); }
+        res.writeHead(200, headers);
+        res.end(data);
       });
-      res.end(data);
     });
   });
 }).listen(port, '127.0.0.1', () => console.log(`Website: http://localhost:${port}  (API forwarded to ${api.origin})`));

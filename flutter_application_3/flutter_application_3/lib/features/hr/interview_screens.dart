@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -45,10 +46,10 @@ class _InterviewsScreenState extends ConsumerState<InterviewsScreen> {
     return PageBody(
       onRefresh: () => ref.refresh(interviewsProvider(filter).future),
       children: [
-        const PageHeader(title: 'Interviews', subtitle: 'Times are shown in your local time.'),
+        PageHeader(title: tr('Interviews'), subtitle: tr('Times are shown in your local time.')),
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SegmentedButton<bool>(
-            segments: const [ButtonSegment(value: true, label: Text('Upcoming')), ButtonSegment(value: false, label: Text('All'))],
+            segments: [ButtonSegment(value: true, label: Text(tr('Upcoming'))), ButtonSegment(value: false, label: Text(tr('All')))],
             selected: {_upcoming},
             onSelectionChanged: (s) => setState(() {
               _upcoming = s.first;
@@ -56,7 +57,7 @@ class _InterviewsScreenState extends ConsumerState<InterviewsScreen> {
             }),
           ),
           FilterChip(
-              label: const Text('I am an interviewer'),
+              label: Text(tr('I am an interviewer')),
               selected: _mine,
               onSelected: (v) => setState(() {
                     _mine = v;
@@ -65,11 +66,11 @@ class _InterviewsScreenState extends ConsumerState<InterviewsScreen> {
           SizedBox(
             width: 190,
             child: EnumDropdown(
-                label: 'Status',
+                label: tr('Status'),
                 values: Enums.interviewStatus,
                 value: _status,
                 allowEmpty: true,
-                emptyLabel: 'Any status',
+                emptyLabel: tr('Any status'),
                 onChanged: (v) => setState(() {
                       _status = v;
                       _page = 1;
@@ -81,7 +82,7 @@ class _InterviewsScreenState extends ConsumerState<InterviewsScreen> {
           value: data,
           onRetry: () => ref.invalidate(interviewsProvider(filter)),
           builder: (p) => p.items.isEmpty
-              ? const EmptyState(icon: Icons.event_outlined, title: 'No interviews here', message: 'Schedule interviews from an applicant\'s page.')
+              ? EmptyState(icon: Icons.event_outlined, title: tr('No interviews here'), message: tr('Schedule interviews from an applicant\'s page.'))
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Card(
                     child: Column(children: [
@@ -90,14 +91,14 @@ class _InterviewsScreenState extends ConsumerState<InterviewsScreen> {
                         ListTile(
                           contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                           leading: _DateBadge(i.start.toLocal()),
-                          title: Text('${i.candidateName}, ${Fmt.enumLabel(i.type).toLowerCase()} interview', style: t.titleSmall),
-                          subtitle: Text('${i.jobTitle}\n${Fmt.time(i.start.toLocal())}, ${i.durationMinutes} min, ${Fmt.enumLabel(i.mode).toLowerCase()}'),
+                          title: Text(tr('{0}, {1} interview', [i.candidateName, Fmt.enumLabel(i.type).toLowerCase()]), style: t.titleSmall),
+                          subtitle: Text(tr('{0}\n{1}, {2} min, {3}', [i.jobTitle, Fmt.time(i.start.toLocal()), i.durationMinutes, Fmt.enumLabel(i.mode).toLowerCase()])),
                           isThreeLine: true,
                           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                             StatusChip(i.status),
                             if (i.canEvaluate) ...[
                               const SizedBox(height: 4),
-                              Text('Scorecard due', style: t.labelMedium?.copyWith(color: AppColors.blue)),
+                              Text(tr('Scorecard due'), style: t.labelMedium?.copyWith(color: AppColors.blue)),
                             ],
                           ]),
                           onTap: () => context.go('/hr/interviews/${i.id}'),
@@ -125,7 +126,7 @@ class _DateBadge extends StatelessWidget {
       decoration: BoxDecoration(color: AppColors.blue.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(Fmt.dayLabel(d).split(' ').first, style: t.labelSmall),
-        Text('${d.day}', style: t.titleMedium?.copyWith(color: AppColors.blue, fontWeight: FontWeight.w800)),
+        Text(tr('{0}', [d.day]), style: t.titleMedium?.copyWith(color: AppColors.blue, fontWeight: FontWeight.w800)),
       ]),
     );
   }
@@ -152,16 +153,16 @@ class InterviewDetailScreen extends ConsumerWidget {
 
         final scheduled = i.status == 'Scheduled';
         final details = SectionCard(
-          title: 'Details',
+          title: tr('Details'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            InfoRow('When', '${Fmt.dateTime(i.start.toLocal())} (your time)'),
-            InfoRow('Duration', '${i.durationMinutes} minutes'),
-            InfoRow('Format', Fmt.enumLabel(i.mode)),
+            InfoRow(tr('When'), tr('{0} (your time)', [Fmt.dateTime(i.start.toLocal())])),
+            InfoRow(tr('Duration'), tr('{0} minutes', [i.durationMinutes])),
+            InfoRow(tr('Format'), Fmt.enumLabel(i.mode)),
             if (i.meetingLink != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(children: [
-                  SizedBox(width: 150, child: Text('Meeting link', style: t.bodySmall)),
+                  SizedBox(width: 150, child: Text(tr('Meeting link'), style: t.bodySmall)),
                   Expanded(
                     child: InkWell(
                       onTap: () => launchUrl(Uri.parse(i.meetingLink!), mode: LaunchMode.externalApplication),
@@ -170,14 +171,14 @@ class InterviewDetailScreen extends ConsumerWidget {
                   ),
                 ]),
               ),
-            if (i.location != null) InfoRow('Location', i.location!),
-            InfoRow('Round', '${i.round}'),
-            if (i.rescheduleCount > 0) InfoRow('Rescheduled', '${i.rescheduleCount} time${i.rescheduleCount == 1 ? '' : 's'}'),
-            if (i.cancelReason != null) InfoRow('Cancelled because', i.cancelReason!),
-            if (i.instructions != null) InfoRow('Candidate instructions', i.instructions!),
-            if (i.internalNotes != null) InfoRow('Internal notes', i.internalNotes!),
+            if (i.location != null) InfoRow(tr('Location'), i.location!),
+            InfoRow(tr('Round'), '${i.round}'),
+            if (i.rescheduleCount > 0) InfoRow('Rescheduled', i.rescheduleCount == 1 ? tr('1 time') : tr('{0} times', [i.rescheduleCount])),
+            if (i.cancelReason != null) InfoRow(tr('Cancelled because'), i.cancelReason!),
+            if (i.instructions != null) InfoRow(tr('Candidate instructions'), i.instructions!),
+            if (i.internalNotes != null) InfoRow(tr('Internal notes'), i.internalNotes!),
             const SizedBox(height: 8),
-            Text('Interviewers', style: t.titleSmall),
+            Text(tr('Interviewers'), style: t.titleSmall),
             for (final p in i.interviewers)
               ListTile(
                 dense: true,
@@ -186,16 +187,16 @@ class InterviewDetailScreen extends ConsumerWidget {
                 title: Text(p.fullName),
                 trailing: p.hasSubmitted
                     ? const Icon(Icons.check_circle, color: AppColors.success, size: 20)
-                    : Text('Scorecard pending', style: t.bodySmall),
+                    : Text(tr('Scorecard pending'), style: t.bodySmall),
               ),
           ]),
         );
 
         final scorecards = SectionCard(
-          title: 'Scorecards',
-          trailing: i.averageScore == null ? null : Text('Average ${i.averageScore!.toStringAsFixed(1)} of 5', style: t.labelLarge),
+          title: tr('Scorecards'),
+          trailing: i.averageScore == null ? null : Text(tr('Average {0} of 5', [i.averageScore!.toStringAsFixed(1)]), style: t.labelLarge),
           child: i.evaluations.isEmpty
-              ? Text('No scorecards submitted yet.', style: t.bodySmall)
+              ? Text(tr('No scorecards submitted yet.'), style: t.bodySmall)
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final e in i.evaluations) ...[
                     Row(children: [
@@ -211,10 +212,10 @@ class InterviewDetailScreen extends ConsumerWidget {
                         ('Experience', e.experienceScore),
                         ('Job fit', e.jobSuitabilityScore),
                       ])
-                        Text('$l $v/5', style: t.bodySmall),
+                        Text(tr('{0} {1}/5', [tr(l), v]), style: t.bodySmall),
                     ]),
-                    if (e.strengths != null) Text('Strengths: ${e.strengths}', style: t.bodySmall),
-                    if (e.concerns != null) Text('Concerns: ${e.concerns}', style: t.bodySmall),
+                    if (e.strengths != null) Text(tr('Strengths: {0}', [e.strengths]), style: t.bodySmall),
+                    if (e.concerns != null) Text(tr('Concerns: {0}', [e.concerns]), style: t.bodySmall),
                     if (e.comments != null) Text(e.comments!, style: t.bodySmall),
                     const Divider(height: 24),
                   ],
@@ -225,15 +226,15 @@ class InterviewDetailScreen extends ConsumerWidget {
           onRefresh: () async => refresh(),
           children: [
             PageHeader(
-              title: '${Fmt.enumLabel(i.type)} interview with ${i.candidateName}',
+              title: tr('{0} interview with {1}', [Fmt.enumLabel(i.type), i.candidateName]),
               subtitle: i.jobTitle,
               actions: [
                 StatusChip(i.status),
-                OutlinedButton(onPressed: () => context.go('/hr/applications/${i.applicationId}'), child: const Text('Open application')),
+                OutlinedButton(onPressed: () => context.go('/hr/applications/${i.applicationId}'), child: Text(tr('Open application'))),
                 if (i.canEvaluate)
                   FilledButton.icon(
                     icon: const Icon(Icons.rate_review_outlined, size: 18),
-                    label: const Text('Submit scorecard'),
+                    label: Text(tr('Submit scorecard')),
                     onPressed: () async {
                       if (await EvaluationDialog.show(context, i) == true) refresh();
                     },
@@ -243,24 +244,24 @@ class InterviewDetailScreen extends ConsumerWidget {
                     onPressed: () async {
                       if (await RescheduleDialog.show(context, i) == true) refresh();
                     },
-                    child: const Text('Reschedule'),
+                    child: Text(tr('Reschedule')),
                   ),
                   BusyButton(
-                    label: 'Mark completed',
+                    label: tr('Mark completed'),
                     outlined: true,
                     onPressed: () async {
-                      if (await runAction(context, () => api.post('/api/interviews/${i.id}/complete'), success: 'Interview marked completed') != null) refresh();
+                      if (await runAction(context, () => api.post('/api/interviews/${i.id}/complete'), success: tr('Interview marked completed')) != null) refresh();
                     },
                   ),
                   TextButton(
                     onPressed: () async {
                       final reason = await _reasonPrompt(context);
                       if (reason == null || !context.mounted) return;
-                      if (await runAction(context, () => api.post('/api/interviews/${i.id}/cancel', {'reason': reason}), success: 'Interview cancelled') != null) {
+                      if (await runAction(context, () => api.post('/api/interviews/${i.id}/cancel', {'reason': reason}), success: tr('Interview cancelled')) != null) {
                         refresh();
                       }
                     },
-                    child: const Text('Cancel interview'),
+                    child: Text(tr('Cancel interview')),
                   ),
                 ],
               ],
@@ -284,19 +285,19 @@ Future<String?> _reasonPrompt(BuildContext context) {
   return showDialog<String>(
     context: context,
     builder: (d) => AlertDialog(
-      title: const Text('Cancel interview'),
+      title: Text(tr('Cancel interview')),
       content: SizedBox(
         width: 420,
-        child: TextField(controller: c, maxLines: 3, decoration: const InputDecoration(labelText: 'Reason (shared with the candidate)')),
+        child: TextField(controller: c, maxLines: 3, decoration: InputDecoration(labelText: tr('Reason (shared with the candidate)'))),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Keep interview')),
+        TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Keep interview'))),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
           onPressed: () {
             if (c.text.trim().length >= 3) Navigator.pop(d, c.text.trim());
           },
-          child: const Text('Cancel interview'),
+          child: Text(tr('Cancel interview')),
         ),
       ],
     ),
@@ -314,7 +315,7 @@ class RescheduleDialog extends ConsumerStatefulWidget {
 class _RescheduleDialogState extends ConsumerState<RescheduleDialog> {
   late DateTime _day = widget.interview.start.toLocal();
   late TimeOfDay _time = TimeOfDay.fromDateTime(widget.interview.start.toLocal());
-  late final _duration = TextEditingController(text: '${widget.interview.durationMinutes}');
+  late final _duration = TextEditingController(text: tr('{0}', [widget.interview.durationMinutes]));
   late final _link = TextEditingController(text: widget.interview.meetingLink ?? '');
   late final _location = TextEditingController(text: widget.interview.location ?? '');
   final _reason = TextEditingController();
@@ -329,35 +330,35 @@ class _RescheduleDialogState extends ConsumerState<RescheduleDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Reschedule interview'),
+        title: Text(tr('Reschedule interview')),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               FieldRow([
-                DateField(label: 'Date', value: _day, firstDate: DateTime.now(), clearable: false, onChanged: (d) => setState(() => _day = d ?? _day)),
+                DateField(label: tr('Date'), value: _day, firstDate: DateTime.now(), clearable: false, onChanged: (d) => setState(() => _day = d ?? _day)),
                 InkWell(
                   onTap: () async {
                     final tm = await showTimePicker(context: context, initialTime: _time);
                     if (tm != null) setState(() => _time = tm);
                   },
-                  child: InputDecorator(decoration: const InputDecoration(labelText: 'Start time'), child: Text(_time.format(context))),
+                  child: InputDecorator(decoration: InputDecoration(labelText: tr('Start time')), child: Text(_time.format(context))),
                 ),
               ]),
               const Gap(),
-              TextField(controller: _duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Minutes')),
+              TextField(controller: _duration, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Minutes'))),
               const Gap(),
-              if (widget.interview.mode == 'Online') TextField(controller: _link, decoration: const InputDecoration(labelText: 'Meeting link')),
-              if (widget.interview.mode == 'InPerson') TextField(controller: _location, decoration: const InputDecoration(labelText: 'Location')),
+              if (widget.interview.mode == 'Online') TextField(controller: _link, decoration: InputDecoration(labelText: tr('Meeting link'))),
+              if (widget.interview.mode == 'InPerson') TextField(controller: _location, decoration: InputDecoration(labelText: tr('Location'))),
               const Gap(),
-              TextField(controller: _reason, decoration: const InputDecoration(labelText: 'Reason (optional, shared with the candidate)')),
+              TextField(controller: _reason, decoration: InputDecoration(labelText: tr('Reason (optional, shared with the candidate)'))),
             ]),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
           BusyButton(
-            label: 'Reschedule',
+            label: tr('Reschedule'),
             onPressed: () async {
               final local = DateTime(_day.year, _day.month, _day.day, _time.hour, _time.minute);
               final r = await runAction(
@@ -369,7 +370,7 @@ class _RescheduleDialogState extends ConsumerState<RescheduleDialog> {
                   'location': widget.interview.mode == 'InPerson' ? emptyToNull(_location.text) : null,
                   'reason': emptyToNull(_reason.text),
                 }),
-                success: 'Interview rescheduled',
+                success: tr('Interview rescheduled'),
               );
               if (r != null && context.mounted) Navigator.pop(context, true);
             },
@@ -418,47 +419,47 @@ class _EvaluationDialogState extends ConsumerState<EvaluationDialog> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return AlertDialog(
-      title: const Text('Scorecard'),
+      title: Text(tr('Scorecard')),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Score each area from 1 (weak) to 5 (excellent).', style: t.bodySmall),
+            Text(tr('Score each area from 1 (weak) to 5 (excellent).'), style: t.bodySmall),
             const SizedBox(height: 8),
             for (final k in _scores.keys)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(children: [
-                  Expanded(child: Text(_labels[k]!, style: t.bodyMedium)),
+                  Expanded(child: Text(tr(_labels[k]!), style: t.bodyMedium)),
                   SegmentedButton<int>(
                     showSelectedIcon: false,
                     style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                    segments: [for (var v = 1; v <= 5; v++) ButtonSegment(value: v, label: Text('$v'))],
+                    segments: [for (var v = 1; v <= 5; v++) ButtonSegment(value: v, label: Text(tr('{0}', [v])))],
                     selected: {_scores[k]!},
                     onSelectionChanged: (s) => setState(() => _scores[k] = s.first),
                   ),
                 ]),
               ),
             const Gap(),
-            EnumDropdown(label: 'Recommendation', values: Enums.recommendation, value: _recommendation, onChanged: (v) => setState(() => _recommendation = v)),
+            EnumDropdown(label: tr('Recommendation'), values: Enums.recommendation, value: _recommendation, onChanged: (v) => setState(() => _recommendation = v)),
             const Gap(),
-            TextField(controller: _strengths, maxLines: 2, decoration: const InputDecoration(labelText: 'Strengths')),
+            TextField(controller: _strengths, maxLines: 2, decoration: InputDecoration(labelText: tr('Strengths'))),
             const Gap(),
-            TextField(controller: _concerns, maxLines: 2, decoration: const InputDecoration(labelText: 'Concerns')),
+            TextField(controller: _concerns, maxLines: 2, decoration: InputDecoration(labelText: tr('Concerns'))),
             const Gap(),
-            TextField(controller: _comments, maxLines: 3, decoration: const InputDecoration(labelText: 'Other comments')),
+            TextField(controller: _comments, maxLines: 3, decoration: InputDecoration(labelText: tr('Other comments'))),
             const Gap(),
-            Text('Scorecards are internal. Candidates never see them.', style: t.bodySmall),
+            Text(tr('Scorecards are internal. Candidates never see them.'), style: t.bodySmall),
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
         BusyButton(
-          label: 'Submit scorecard',
+          label: tr('Submit scorecard'),
           onPressed: () async {
             if (_recommendation == null) {
-              showToast(context, 'Choose a recommendation.', error: true);
+              showToast(context, tr('Choose a recommendation.'), error: true);
               return;
             }
             final r = await runAction(
@@ -470,7 +471,7 @@ class _EvaluationDialogState extends ConsumerState<EvaluationDialog> {
                 'concerns': emptyToNull(_concerns.text),
                 'comments': emptyToNull(_comments.text),
               }),
-              success: 'Scorecard submitted',
+              success: tr('Scorecard submitted'),
             );
             if (r != null && context.mounted) Navigator.pop(context, true);
           },

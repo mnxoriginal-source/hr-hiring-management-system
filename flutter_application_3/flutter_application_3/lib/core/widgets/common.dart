@@ -1,5 +1,7 @@
+import '../i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 import '../network/api_exception.dart';
 import '../theme/app_colors.dart';
@@ -53,7 +55,7 @@ class PageHeader extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: t.headlineMedium),
+        Text(tr(title), style: t.headlineMedium),
         if (subtitle != null) ...[
           const SizedBox(height: 6),
           Text(subtitle!, style: t.bodyMedium?.copyWith(color: t.bodySmall?.color)),
@@ -94,7 +96,7 @@ class SectionCard extends StatelessWidget {
           children: [
             if (title != null) ...[
               Row(children: [
-                Expanded(child: Text(title!, style: Theme.of(context).textTheme.titleMedium)),
+                Expanded(child: Text(tr(title!), style: Theme.of(context).textTheme.titleMedium)),
                 ?trailing,
               ]),
               const SizedBox(height: 16),
@@ -143,7 +145,7 @@ class StatTile extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 Expanded(
-                  child: Text(label,
+                  child: Text(tr(label),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: t.labelMedium?.copyWith(color: emphasis ? Colors.white70 : null)),
@@ -199,7 +201,7 @@ class StatusChip extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 6, height: 6, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(label ?? Fmt.enumLabel(value),
+        Text(label != null ? tr(label!) : Fmt.enumLabel(value),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w700)),
       ]),
     );
@@ -223,7 +225,9 @@ class TagChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: highlighted ? AppColors.teal.withValues(alpha: 0.4) : scheme.outline),
       ),
-      child: Text(label,
+      child: Text(tr(label),
+          // Skills like "C#" are Latin text: lay them out left-to-right even in the Arabic UI.
+          textDirection: Bidi.detectRtlDirectionality(tr(label)) ? TextDirection.rtl : TextDirection.ltr,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: color,
               decoration: muted ? TextDecoration.lineThrough : null,
@@ -273,12 +277,12 @@ class EmptyState extends StatelessWidget {
           child: Icon(icon, color: AppColors.blue),
         ),
         const SizedBox(height: 14),
-        Text(title, style: t.titleMedium, textAlign: TextAlign.center),
+        Text(tr(title), style: t.titleMedium, textAlign: TextAlign.center),
         if (message != null) ...[
           const SizedBox(height: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: Text(message!, style: t.bodyMedium?.copyWith(color: t.bodySmall?.color), textAlign: TextAlign.center),
+            child: Text(tr(message!), style: t.bodyMedium?.copyWith(color: t.bodySmall?.color), textAlign: TextAlign.center),
           ),
         ],
         if (action != null) ...[const SizedBox(height: 16), action!],
@@ -298,9 +302,9 @@ class ErrorState extends StatelessWidget {
     final denied = e is ApiException && (e.isForbidden || e.isNotFound);
     return EmptyState(
       icon: denied ? Icons.lock_outline : Icons.cloud_off_outlined,
-      title: denied ? (e.isNotFound ? 'Not found' : 'Access denied') : 'Could not load this page',
+      title: denied ? (e.isNotFound ? tr('Not found') : tr('Access denied')) : tr('Could not load this page'),
       message: errorMessage(error),
-      action: onRetry == null || denied ? null : OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Try again')),
+      action: onRetry == null || denied ? null : OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: Text(tr('Try again'))),
     );
   }
 }
@@ -341,7 +345,7 @@ class InfoRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 150, child: Text(label, style: t.bodySmall)),
+        SizedBox(width: 150, child: Text(tr(label), style: t.bodySmall)),
         Expanded(child: Text(value.isEmpty ? '—' : value, style: t.bodyMedium)),
       ]),
     );
@@ -383,7 +387,7 @@ void showToast(BuildContext context, String message, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      content: Text(message),
+      content: Text(tr(message)),
       backgroundColor: error ? AppColors.danger : AppColors.navy,
     ));
 }
@@ -393,10 +397,10 @@ Future<bool> confirmAction(BuildContext context,
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      title: Text(title),
-      content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Text(message)),
+      title: Text(tr(title)),
+      content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Text(tr(message))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
         FilledButton(
           style: destructive ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
           onPressed: () => Navigator.pop(c, true),
@@ -478,10 +482,10 @@ class Pager extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-        Text('Page $page of $totalPages ($total total)', style: Theme.of(context).textTheme.bodySmall),
+        Text(tr('Page {0} of {1} ({2} total)', [page, totalPages, total]), style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(width: 8),
-        IconButton(tooltip: 'Previous page', onPressed: page > 1 ? () => onPage(page - 1) : null, icon: const Icon(Icons.chevron_left)),
-        IconButton(tooltip: 'Next page', onPressed: page < totalPages ? () => onPage(page + 1) : null, icon: const Icon(Icons.chevron_right)),
+        IconButton(tooltip: tr('Previous page'), onPressed: page > 1 ? () => onPage(page - 1) : null, icon: const Icon(Icons.chevron_left)),
+        IconButton(tooltip: tr('Next page'), onPressed: page < totalPages ? () => onPage(page + 1) : null, icon: const Icon(Icons.chevron_right)),
       ]),
     );
   }

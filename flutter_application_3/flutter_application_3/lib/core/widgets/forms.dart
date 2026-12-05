@@ -1,3 +1,4 @@
+import '../i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../utils/format.dart';
@@ -56,9 +57,9 @@ class EnumDropdown extends StatelessWidget {
   Widget build(BuildContext context) => DropdownButtonFormField<String?>(
         initialValue: value,
         isExpanded: true,
-        decoration: InputDecoration(labelText: label),
+        decoration: InputDecoration(labelText: tr(label)),
         items: [
-          if (allowEmpty) DropdownMenuItem<String?>(value: null, child: Text(emptyLabel)),
+          if (allowEmpty) DropdownMenuItem<String?>(value: null, child: Text(tr(emptyLabel))),
           for (final v in values) DropdownMenuItem<String?>(value: v, child: Text(Fmt.enumLabel(v))),
         ],
         onChanged: onChanged,
@@ -91,12 +92,12 @@ class DateField extends StatelessWidget {
       },
       child: InputDecorator(
         decoration: InputDecoration(
-          labelText: label,
+          labelText: tr(label),
           suffixIcon: value != null && clearable
-              ? IconButton(tooltip: 'Clear date', icon: const Icon(Icons.close, size: 18), onPressed: () => onChanged(null))
+              ? IconButton(tooltip: tr('Clear date'), icon: const Icon(Icons.close, size: 18), onPressed: () => onChanged(null))
               : const Icon(Icons.calendar_today_outlined, size: 18),
         ),
-        child: Text(value == null ? 'Not set' : Fmt.date(value)),
+        child: Text(value == null ? tr('Not set') : Fmt.date(value)),
       ),
     );
   }
@@ -140,23 +141,23 @@ class _SkillsEditorState extends State<SkillsEditor> {
         Expanded(
           child: TextField(
             controller: _ctl,
-            decoration: const InputDecoration(labelText: 'Add a skill', hintText: 'For example, SQL'),
+            decoration: InputDecoration(labelText: tr('Add a skill'), hintText: tr('For example, SQL')),
             onSubmitted: (_) => _add(),
           ),
         ),
         const SizedBox(width: 10),
-        OutlinedButton(onPressed: _add, child: const Text('Add')),
+        OutlinedButton(onPressed: _add, child: Text(tr('Add'))),
       ]),
       const SizedBox(height: 10),
       if (widget.skills.isEmpty)
-        Text('No skills yet. Screening scores skills only when the vacancy lists them.', style: t.bodySmall)
+        Text(tr('No skills yet. Screening scores skills only when the vacancy lists them.'), style: t.bodySmall)
       else
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final s in widget.skills)
             InputChip(
-              label: Text('${s['name']}${s['isRequired'] == true ? '' : ' (nice to have)'}'),
+              label: Text('${s['name']}${s['isRequiredtr('] == true ? ')' : ' (nice to have)'}'),
               selected: s['isRequired'] == true,
-              tooltip: 'Tap to switch between required and nice to have',
+              tooltip: tr('Tap to switch between required and nice to have'),
               onSelected: (v) => widget.onChanged([
                 for (final x in widget.skills) identical(x, s) ? {...x, 'isRequired': v} : x,
               ]),
@@ -169,15 +170,15 @@ class _SkillsEditorState extends State<SkillsEditor> {
 
 String? positiveInt(String? v, {int min = 0, int max = 1 << 30}) {
   final n = int.tryParse((v ?? '').trim());
-  if (n == null) return 'Enter a whole number';
-  if (n < min || n > max) return 'Enter a number from $min to $max';
+  if (n == null) return tr('Enter a whole number');
+  if (n < min || n > max) return tr('Enter a number from {0} to {1}', [min, max]);
   return null;
 }
 
 String? optionalMoney(String? v) {
   if (v == null || v.trim().isEmpty) return null;
   final n = double.tryParse(v.trim());
-  if (n == null || n < 0) return 'Enter an amount, or leave it empty';
+  if (n == null || n < 0) return tr('Enter an amount, or leave it empty');
   return null;
 }
 

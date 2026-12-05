@@ -3,15 +3,15 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Typography: Plus Jakarta Sans for headings, Inter for UI text (both SIL OFL).
+/// Typography: Plus Jakarta Sans for headings, Inter for UI text; IBM Plex Sans Arabic when the UI is Arabic (all SIL OFL).
 class AppTheme {
   AppTheme._();
 
-  static TextTheme _text(Color ink, Color muted) {
-    final heading = GoogleFonts.plusJakartaSansTextTheme();
-    final body = GoogleFonts.interTextTheme();
+  static TextTheme _text(Color ink, Color muted, bool arabic) {
+    final heading = arabic ? GoogleFonts.ibmPlexSansArabicTextTheme() : GoogleFonts.plusJakartaSansTextTheme();
+    final body = arabic ? GoogleFonts.ibmPlexSansArabicTextTheme() : GoogleFonts.interTextTheme();
     TextStyle? h(TextStyle? s, double size, FontWeight w, [double ls = -0.2]) =>
-        s?.copyWith(fontSize: size, fontWeight: w, letterSpacing: ls, color: ink, height: 1.2);
+        s?.copyWith(fontSize: size, fontWeight: w, letterSpacing: arabic ? 0 : ls, color: ink, height: arabic ? 1.35 : 1.2);
     return body.copyWith(
       displaySmall: h(heading.displaySmall, 34, FontWeight.w800, -0.8),
       headlineMedium: h(heading.headlineMedium, 26, FontWeight.w800, -0.6),
@@ -28,7 +28,7 @@ class AppTheme {
     );
   }
 
-  static ThemeData light() {
+  static ThemeData light({bool arabic = false}) {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.blue,
       primary: AppColors.blue,
@@ -45,10 +45,10 @@ class AppTheme {
       surfaceContainerLow: AppColors.mist,
       surfaceContainer: const Color(0xFFEEF2F8),
     );
-    return _base(scheme, _text(AppColors.ink, AppColors.slate), AppColors.mist);
+    return _base(scheme, _text(AppColors.ink, AppColors.slate, arabic), AppColors.mist);
   }
 
-  static ThemeData dark() {
+  static ThemeData dark({bool arabic = false}) {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.blue,
       brightness: Brightness.dark,
@@ -66,7 +66,7 @@ class AppTheme {
       surfaceContainerLow: AppColors.darkBg,
       surfaceContainer: const Color(0xFF112857),
     );
-    return _base(scheme, _text(const Color(0xFFE6ECF7), const Color(0xFF94A3C4)), AppColors.darkBg);
+    return _base(scheme, _text(const Color(0xFFE6ECF7), const Color(0xFF94A3C4), arabic), AppColors.darkBg);
   }
 
   static ThemeData _base(ColorScheme scheme, TextTheme text, Color background) {

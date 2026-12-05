@@ -1,3 +1,4 @@
+import '../core/i18n/tr.dart';
 import 'json_model.dart';
 
 export 'json_model.dart';
@@ -17,9 +18,9 @@ class Permissions {
   static const all = [reviewOD, reviewTraining, finalApprove];
 
   static String label(String p) => switch (p) {
-        reviewOD => 'OD review',
-        reviewTraining => 'Training review',
-        finalApprove => 'Final approval',
+        reviewOD => tr('OD review'),
+        reviewTraining => tr('Training review'),
+        finalApprove => tr('Final approval'),
         _ => p,
       };
 }

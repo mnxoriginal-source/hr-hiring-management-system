@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -39,7 +40,7 @@ class ApplicationProgress extends StatelessWidget {
   final String status;
   final bool closed;
 
-  static const _labels = ['Received', 'Review', 'Interviews', 'Decision'];
+  static final _labels = ['Received', tr('Review'), tr('Interviews'), 'Decision'];
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +89,7 @@ class CandidateHomeScreen extends ConsumerWidget {
     return PageBody(
       onRefresh: () => ref.refresh(candidateDashboardProvider.future),
       children: [
-        PageHeader(title: 'Hello, $name', subtitle: 'Here is where your applications stand today.'),
+        PageHeader(title: tr('Hello, {0}', [name]), subtitle: tr('Here is where your applications stand today.')),
         AsyncBody<Map<String, dynamic>>(
           value: data,
           onRetry: () => ref.invalidate(candidateDashboardProvider),
@@ -106,8 +107,8 @@ class CandidateHomeScreen extends ConsumerWidget {
                 _Banner(
                   icon: Icons.celebration_outlined,
                   color: AppColors.teal,
-                  text: offers == 1 ? 'You have a job offer waiting for your answer.' : 'You have $offers job offers waiting for your answer.',
-                  action: 'Review offer',
+                  text: offers == 1 ? tr('You have a job offer waiting for your answer.') : tr('You have {0} job offers waiting for your answer.', [offers]),
+                  action: tr('Review offer'),
                   onTap: () => context.go('/candidate/applications'),
                 ),
                 const SizedBox(height: 16),
@@ -119,53 +120,53 @@ class CandidateHomeScreen extends ConsumerWidget {
                     const SizedBox(width: 18),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Your profile is $completion% complete', style: t.titleMedium),
+                        Text(tr('Your profile is {0}% complete', [completion]), style: t.titleMedium),
                         const SizedBox(height: 4),
                         Text(
-                          !hasCv ? 'Upload a CV so recruiters can review your experience.' : 'Still missing: ${missing.join(', ')}.',
+                          !hasCv ? tr('Upload a CV so recruiters can review your experience.') : 'Still missing: ${missing.join(', ')}.',
                           style: t.bodyMedium?.copyWith(color: t.bodySmall?.color),
                         ),
                       ]),
                     ),
                     const SizedBox(width: 12),
-                    FilledButton(onPressed: () => context.go('/candidate/profile'), child: Text(hasCv ? 'Complete profile' : 'Upload CV')),
+                    FilledButton(onPressed: () => context.go('/candidate/profile'), child: Text(hasCv ? tr('Complete profile') : tr('Upload CV'))),
                   ]),
                 ),
                 const SizedBox(height: 16),
               ],
               ResponsiveGrid(minItemWidth: 180, children: [
-                StatTile(label: 'Active applications', value: '${d['activeApplications']}', icon: Icons.description_outlined, emphasis: true,
+                StatTile(label: tr('Active applications'), value: '${d['activeApplications']}', icon: Icons.description_outlined, emphasis: true,
                     onTap: () => context.go('/candidate/applications')),
-                StatTile(label: 'All applications', value: '${d['totalApplications']}', icon: Icons.inventory_2_outlined),
-                StatTile(label: 'Upcoming interviews', value: '${interviews.length}', icon: Icons.event_outlined,
+                StatTile(label: tr('All applications'), value: '${d['totalApplications']}', icon: Icons.inventory_2_outlined),
+                StatTile(label: tr('Upcoming interviews'), value: '${interviews.length}', icon: Icons.event_outlined,
                     onTap: () => context.go('/candidate/interviews')),
-                StatTile(label: 'Unread updates', value: '${d['unreadNotifications']}', icon: Icons.notifications_none),
+                StatTile(label: tr('Unread updates'), value: '${d['unreadNotifications']}', icon: Icons.notifications_none),
               ]),
               const SizedBox(height: 20),
               _twoColumns(
                 context,
                 SectionCard(
-                  title: 'Your applications',
-                  trailing: TextButton(onPressed: () => context.go('/candidate/applications'), child: const Text('See all')),
+                  title: tr('Your applications'),
+                  trailing: TextButton(onPressed: () => context.go('/candidate/applications'), child: Text(tr('See all'))),
                   child: recent.isEmpty
                       ? EmptyState(
                           icon: Icons.search,
-                          title: 'No applications yet',
-                          message: 'Find a vacancy that fits you and apply in a few clicks.',
-                          action: FilledButton(onPressed: () => context.go('/jobs'), child: const Text('Find jobs')),
+                          title: tr('No applications yet'),
+                          message: tr('Find a vacancy that fits you and apply in a few clicks.'),
+                          action: FilledButton(onPressed: () => context.go('/jobs'), child: Text(tr('Find jobs'))),
                         )
                       : Column(children: [for (final a in recent) _ApplicationTile(app: a)]),
                 ),
                 SectionCard(
-                  title: 'Next interviews',
+                  title: tr('Next interviews'),
                   child: interviews.isEmpty
-                      ? Text('Nothing scheduled. Invitations appear here and in your notifications.', style: t.bodyMedium?.copyWith(color: t.bodySmall?.color))
+                      ? Text(tr('Nothing scheduled. Invitations appear here and in your notifications.'), style: t.bodyMedium?.copyWith(color: t.bodySmall?.color))
                       : Column(children: [for (final i in interviews) _InterviewTile(i: i, compact: true)]),
                 ),
               ),
               if (jobs.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Text('Vacancies that match your skills', style: t.titleLarge),
+                Text(tr('Vacancies that match your skills'), style: t.titleLarge),
                 const SizedBox(height: 12),
                 ResponsiveGrid(minItemWidth: 320, children: [for (final j in jobs) JobCard(job: j)]),
               ],
@@ -200,7 +201,7 @@ class _Banner extends StatelessWidget {
         child: Row(children: [
           Icon(icon, color: color),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.titleSmall)),
+          Expanded(child: Text(tr(text), style: Theme.of(context).textTheme.titleSmall)),
           TextButton(onPressed: onTap, child: Text(action)),
         ]),
       );
@@ -223,7 +224,7 @@ class _ApplicationTile extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(app.jobTitle, style: t.titleMedium),
-                Text('${app.departmentName}, applied ${Fmt.date(app.appliedAt)}', style: t.bodySmall),
+                Text(tr('{0}, applied {1}', [app.departmentName, Fmt.date(app.appliedAt)]), style: t.bodySmall),
               ]),
             ),
             _PublicStatus(app.status),
@@ -265,16 +266,16 @@ class MyApplicationsScreen extends ConsumerWidget {
       maxWidth: 900,
       onRefresh: () => ref.refresh(myApplicationsProvider.future),
       children: [
-        const PageHeader(title: 'My applications', subtitle: 'Every vacancy you applied to and where it stands.'),
+        PageHeader(title: tr('My applications'), subtitle: tr('Every vacancy you applied to and where it stands.')),
         AsyncBody<Paged<MyApplication>>(
           value: apps,
           onRetry: () => ref.invalidate(myApplicationsProvider),
           builder: (page) => page.items.isEmpty
               ? EmptyState(
                   icon: Icons.description_outlined,
-                  title: 'You have not applied yet',
-                  message: 'When you apply, you can follow each step here.',
-                  action: FilledButton(onPressed: () => context.go('/jobs'), child: const Text('Find jobs')),
+                  title: tr('You have not applied yet'),
+                  message: tr('When you apply, you can follow each step here.'),
+                  action: FilledButton(onPressed: () => context.go('/jobs'), child: Text(tr('Find jobs'))),
                 )
               : Column(children: [
                   for (final a in page.items) ...[
@@ -303,7 +304,7 @@ class MyApplicationDetailScreen extends ConsumerWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
-              onPressed: () => context.go('/candidate/applications'), icon: const Icon(Icons.arrow_back, size: 18), label: const Text('My applications')),
+              onPressed: () => context.go('/candidate/applications'), icon: const Icon(Icons.arrow_back, size: 18), label: Text(tr('My applications'))),
         ),
         AsyncBody<MyApplication>(
           value: app,
@@ -311,34 +312,34 @@ class MyApplicationDetailScreen extends ConsumerWidget {
           builder: (a) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             PageHeader(
               title: a.jobTitle,
-              subtitle: '${a.departmentName}, ${a.location}',
+              subtitle: tr('{0}, {1}', [a.departmentName, a.location]),
               actions: [
-                OutlinedButton(onPressed: () => context.go('/jobs/${a.jobId}'), child: const Text('View vacancy')),
+                OutlinedButton(onPressed: () => context.go('/jobs/${a.jobId}'), child: Text(tr('View vacancy'))),
                 if (a.canWithdraw)
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                     onPressed: () async {
                       if (!await confirmAction(context,
-                          title: 'Withdraw this application?',
-                          message: 'The recruiting team will be told you are no longer interested. You cannot apply to this vacancy again.',
-                          confirmLabel: 'Withdraw',
+                          title: tr('Withdraw this application?'),
+                          message: tr('The recruiting team will be told you are no longer interested. You cannot apply to this vacancy again.'),
+                          confirmLabel: tr('Withdraw'),
                           destructive: true)) {
                         return;
                       }
                       if (!context.mounted) return;
                       await runAction(context, () => ref.read(apiClientProvider).post('/api/applications/mine/${a.id}/withdraw', {}),
-                          success: 'Application withdrawn');
+                          success: tr('Application withdrawn'));
                       ref.invalidate(myApplicationProvider(id));
                       ref.invalidate(myApplicationsProvider);
                     },
-                    child: const Text('Withdraw'),
+                    child: Text(tr('Withdraw')),
                   ),
               ],
             ),
             SectionCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  Expanded(child: Text('Status', style: t.titleMedium)),
+                  Expanded(child: Text(tr('Status'), style: t.titleMedium)),
                   _PublicStatus(a.status),
                 ]),
                 const SizedBox(height: 18),
@@ -350,7 +351,7 @@ class MyApplicationDetailScreen extends ConsumerWidget {
             _twoColumns(
               context,
               SectionCard(
-                title: 'Timeline',
+                title: tr('Timeline'),
                 child: Column(children: [
                   for (final e in a.timeline.reversed)
                     ListTile(
@@ -363,21 +364,21 @@ class MyApplicationDetailScreen extends ConsumerWidget {
               ),
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 SectionCard(
-                  title: 'CV sent',
+                  title: tr('CV sent'),
                   child: a.cv == null
                       ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Text('No CV is attached to this application.', style: t.bodyMedium),
+                          Text(tr('No CV is attached to this application.'), style: t.bodyMedium),
                           if (a.canAttachCv) ...[const SizedBox(height: 10), _AttachCvButton(applicationId: a.id)],
                         ])
                       : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           Text(a.cv!.fileName, style: t.titleSmall),
-                          Text('Uploaded ${Fmt.date(a.cv!.uploadedAt)}', style: t.bodySmall),
+                          Text(tr('Uploaded {0}', [Fmt.date(a.cv!.uploadedAt)]), style: t.bodySmall),
                           if (a.canAttachCv) ...[const SizedBox(height: 10), _AttachCvButton(applicationId: a.id, replace: true)],
                         ]),
                 ),
                 if (a.interviews.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  SectionCard(title: 'Interviews', child: Column(children: [for (final i in a.interviews) _InterviewTile(i: i, compact: true)])),
+                  SectionCard(title: tr('Interviews'), child: Column(children: [for (final i in a.interviews) _InterviewTile(i: i, compact: true)])),
                 ],
               ]),
             ),
@@ -405,19 +406,19 @@ class _AttachCvButton extends ConsumerWidget {
           final chosen = await showDialog<int>(
             context: context,
             builder: (c) => SimpleDialog(
-              title: const Text('Choose a CV'),
+              title: Text(tr('Choose a CV')),
               children: [
                 for (final cv in cvs)
-                  SimpleDialogOption(onPressed: () => Navigator.pop(c, cv.id), child: Text('${cv.fileName}${cv.isCurrent ? ' (current)' : ''}')),
+                  SimpleDialogOption(onPressed: () => Navigator.pop(c, cv.id), child: Text(cv.isCurrent ? tr('{0} (current)', [cv.fileName]) : cv.fileName)),
               ],
             ),
           );
           if (chosen == null || !context.mounted) return;
           await runAction(context, () => ref.read(apiClientProvider).post('/api/applications/mine/$applicationId/cv', {'cvDocumentId': chosen}),
-              success: 'CV attached');
+              success: tr('CV attached'));
           ref.invalidate(myApplicationProvider(applicationId));
         },
-        child: Text(replace ? 'Send a different CV' : 'Attach a CV'),
+        child: Text(replace ? tr('Send a different CV') : tr('Attach a CV')),
       );
 }
 
@@ -435,17 +436,17 @@ class _OfferCard extends ConsumerWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: Text(accept ? 'Accept this offer?' : 'Decline this offer?'),
+          title: Text(accept ? tr('Accept this offer?') : tr('Decline this offer?')),
           content: SizedBox(
             width: 420,
-            child: TextField(controller: note, maxLines: 3, decoration: const InputDecoration(labelText: 'Message to the recruiter (optional)')),
+            child: TextField(controller: note, maxLines: 3, decoration: InputDecoration(labelText: tr('Message to the recruiter (optional)'))),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
             FilledButton(
               style: accept ? null : FilledButton.styleFrom(backgroundColor: AppColors.danger),
               onPressed: () => Navigator.pop(c, true),
-              child: Text(accept ? 'Accept offer' : 'Decline offer'),
+              child: Text(accept ? tr('Accept offer') : tr('Decline offer')),
             ),
           ],
         ),
@@ -454,7 +455,7 @@ class _OfferCard extends ConsumerWidget {
       await runAction(
         context,
         () => ref.read(apiClientProvider).post('/api/applications/mine/${app.id}/offer-response', {'accept': accept, 'note': note.text.trim()}),
-        success: accept ? 'Offer accepted' : 'Offer declined',
+        success: accept ? tr('Offer accepted') : tr('Offer declined'),
       );
       ref.invalidate(myApplicationProvider(app.id));
       ref.invalidate(candidateDashboardProvider);
@@ -468,13 +469,13 @@ class _OfferCard extends ConsumerWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text('Job offer', style: t.titleLarge?.copyWith(color: Colors.white))),
+          Expanded(child: Text(tr('Job offer'), style: t.titleLarge?.copyWith(color: Colors.white))),
           StatusChip(o.status),
         ]),
         const SizedBox(height: 12),
         if (o.salaryAmount != null)
           Text('${o.salaryAmount!.toStringAsFixed(0)} ${o.currency ?? ''}', style: t.headlineMedium?.copyWith(color: AppColors.tealOnDark)),
-        if (o.startDate != null) Text('Start date: ${Fmt.date(o.startDate)}', style: t.bodyMedium?.copyWith(color: Colors.white70)),
+        if (o.startDate != null) Text(tr('Start date: {0}', [Fmt.date(o.startDate)]), style: t.bodyMedium?.copyWith(color: Colors.white70)),
         if (o.message != null) ...[const SizedBox(height: 10), Text(o.message!, style: t.bodyMedium?.copyWith(color: Colors.white))],
         if (open) ...[
           const SizedBox(height: 18),
@@ -482,18 +483,18 @@ class _OfferCard extends ConsumerWidget {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: AppColors.teal, foregroundColor: AppColors.navy),
               onPressed: () => respond(true),
-              child: const Text('Accept offer'),
+              child: Text(tr('Accept offer')),
             ),
             OutlinedButton(
               style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38)),
               onPressed: () => respond(false),
-              child: const Text('Decline'),
+              child: Text(tr('Decline')),
             ),
           ]),
         ] else if (o.respondedAt != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text('You responded on ${Fmt.date(o.respondedAt)}.', style: t.bodySmall?.copyWith(color: Colors.white60)),
+            child: Text(tr('You responded on {0}.', [Fmt.date(o.respondedAt)]), style: t.bodySmall?.copyWith(color: Colors.white60)),
           ),
       ]),
     );
@@ -510,7 +511,7 @@ class _InterviewTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final where = i.mode == 'Online' ? 'Online' : (i.mode == 'Phone' ? 'Phone call' : (i.location ?? 'In person'));
+    final where = i.mode == 'Online' ? 'Online' : (i.mode == 'Phone' ? tr('Phone call') : (i.location ?? tr('In person')));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -519,17 +520,17 @@ class _InterviewTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(color: AppColors.blue.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
           child: Column(children: [
-            Text('${i.start.day}', style: t.titleLarge?.copyWith(color: AppColors.blue)),
+            Text(tr('{0}', [i.start.day]), style: t.titleLarge?.copyWith(color: AppColors.blue)),
             Text(Fmt.dayLabel(i.start).split(' ').last, style: t.labelSmall),
           ]),
         ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${Fmt.enumLabel(i.type)} interview, round ${i.round}', style: t.titleSmall),
+            Text(tr('{0} interview, round {1}', [Fmt.enumLabel(i.type), i.round]), style: t.titleSmall),
             Text(i.jobTitle, style: t.bodySmall),
             const SizedBox(height: 4),
-            Text('${Fmt.dateTime(i.start)} (your time), ${i.durationMinutes} min, $where', style: t.bodySmall),
+            Text(tr('{0} (your time), {1} min, {2}', [Fmt.dateTime(i.start), i.durationMinutes, where]), style: t.bodySmall),
             if (!compact && i.instructions != null) ...[const SizedBox(height: 6), Text(i.instructions!, style: t.bodyMedium)],
             if (i.status != 'Scheduled') ...[const SizedBox(height: 6), StatusChip(i.status)],
             if (i.meetingLink != null && i.status == 'Scheduled') ...[
@@ -537,7 +538,7 @@ class _InterviewTile extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: () => launchUrl(Uri.parse(i.meetingLink!), mode: LaunchMode.externalApplication),
                 icon: const Icon(Icons.videocam_outlined, size: 18),
-                label: const Text('Join meeting'),
+                label: Text(tr('Join meeting')),
               ),
             ],
           ]),
@@ -557,24 +558,24 @@ class CandidateInterviewsScreen extends ConsumerWidget {
       maxWidth: 820,
       onRefresh: () => ref.refresh(myInterviewsProvider.future),
       children: [
-        const PageHeader(title: 'Interviews', subtitle: 'Times are shown in your device time zone.'),
+        PageHeader(title: tr('Interviews'), subtitle: tr('Times are shown in your device time zone.')),
         AsyncBody<List<CandidateInterview>>(
           value: data,
           onRetry: () => ref.invalidate(myInterviewsProvider),
           builder: (list) {
             if (list.isEmpty) {
-              return const EmptyState(icon: Icons.event_available_outlined, title: 'No interviews yet', message: 'When a recruiter invites you, the details appear here.');
+              return EmptyState(icon: Icons.event_available_outlined, title: tr('No interviews yet'), message: tr('When a recruiter invites you, the details appear here.'));
             }
             final upcoming = list.where((i) => i.status == 'Scheduled' && i.start.isAfter(DateTime.now().subtract(const Duration(hours: 2)))).toList();
             final past = list.where((i) => !upcoming.contains(i)).toList().reversed.toList();
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SectionCard(
-                title: 'Upcoming',
-                child: upcoming.isEmpty ? const Text('Nothing scheduled right now.') : Column(children: [for (final i in upcoming) _InterviewTile(i: i)]),
+                title: tr('Upcoming'),
+                child: upcoming.isEmpty ? Text(tr('Nothing scheduled right now.')) : Column(children: [for (final i in upcoming) _InterviewTile(i: i)]),
               ),
               if (past.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                SectionCard(title: 'Past and cancelled', child: Column(children: [for (final i in past) _InterviewTile(i: i, compact: true)])),
+                SectionCard(title: tr('Past and cancelled'), child: Column(children: [for (final i in past) _InterviewTile(i: i, compact: true)])),
               ],
             ]);
           },
@@ -595,16 +596,16 @@ class SavedJobsScreen extends ConsumerWidget {
     return PageBody(
       onRefresh: () => ref.refresh(savedJobsProvider.future),
       children: [
-        const PageHeader(title: 'Saved jobs'),
+        PageHeader(title: tr('Saved jobs')),
         AsyncBody<Paged<JobSummary>>(
           value: data,
           onRetry: () => ref.invalidate(savedJobsProvider),
           builder: (p) => p.items.isEmpty
               ? EmptyState(
                   icon: Icons.bookmark_outline,
-                  title: 'No saved jobs',
-                  message: 'Use the bookmark on a vacancy to keep it here.',
-                  action: FilledButton(onPressed: () => context.go('/jobs'), child: const Text('Find jobs')),
+                  title: tr('No saved jobs'),
+                  message: tr('Use the bookmark on a vacancy to keep it here.'),
+                  action: FilledButton(onPressed: () => context.go('/jobs'), child: Text(tr('Find jobs'))),
                 )
               : ResponsiveGrid(minItemWidth: 320, children: [
                   for (final j in p.items) JobCard(job: j, onChanged: () => ref.invalidate(savedJobsProvider)),
@@ -626,12 +627,12 @@ class CandidateTrainingScreen extends ConsumerWidget {
       maxWidth: 860,
       onRefresh: () => ref.refresh(myTrainingProvider.future),
       children: [
-        const PageHeader(title: 'Training', subtitle: 'Onboarding plans assigned to you after hiring.'),
+        PageHeader(title: tr('Training'), subtitle: tr('Onboarding plans assigned to you after hiring.')),
         AsyncBody<List<TrainingPlan>>(
           value: data,
           onRetry: () => ref.invalidate(myTrainingProvider),
           builder: (plans) => plans.isEmpty
-              ? const EmptyState(icon: Icons.school_outlined, title: 'No training assigned', message: 'Your onboarding plan appears here once HR creates it.')
+              ? EmptyState(icon: Icons.school_outlined, title: tr('No training assigned'), message: tr('Your onboarding plan appears here once HR creates it.'))
               : Column(children: [
                   for (final p in plans) ...[
                     SectionCard(
@@ -651,13 +652,13 @@ class CandidateTrainingScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          Text('${p.progressPercent}%', style: t.titleSmall),
+                          Text(tr('{0}%', [p.progressPercent]), style: t.titleSmall),
                         ]),
                         const SizedBox(height: 8),
                         Text(
                           [
-                            if (p.trainerName != null) 'Trainer: ${p.trainerName}',
-                            if (p.startDate != null) 'From ${Fmt.date(p.startDate)}',
+                            if (p.trainerName != null) tr('Trainer: {0}', [p.trainerName]),
+                            if (p.startDate != null) tr('From {0}', [Fmt.date(p.startDate)]),
                             if (p.endDate != null) 'to ${Fmt.date(p.endDate)}',
                           ].join(', '),
                           style: t.bodySmall,
@@ -670,7 +671,7 @@ class CandidateTrainingScreen extends ConsumerWidget {
                             contentPadding: EdgeInsets.zero,
                             controlAffinity: ListTileControlAffinity.leading,
                             title: Text(item.title),
-                            subtitle: item.completedAt == null ? null : Text('Completed ${Fmt.date(item.completedAt)}'),
+                            subtitle: item.completedAt == null ? null : Text(tr('Completed {0}', [Fmt.date(item.completedAt)])),
                           ),
                       ]),
                     ),

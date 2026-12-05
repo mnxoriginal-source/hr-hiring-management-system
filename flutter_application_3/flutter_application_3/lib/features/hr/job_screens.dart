@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,14 +52,14 @@ class _JobsManageScreenState extends ConsumerState<JobsManageScreen> {
       onRefresh: () => ref.refresh(manageJobsProvider(filter).future),
       children: [
         PageHeader(
-          title: 'Vacancies',
-          subtitle: 'Every vacancy comes from an approved hiring request.',
+          title: tr('Vacancies'),
+          subtitle: tr('Every vacancy comes from an approved hiring request.'),
           actions: [
             if (user.isHr)
               OutlinedButton.icon(
                 onPressed: () => context.go('/hr/hiring-requests?status=Approved'),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Open a vacancy from a request'),
+                label: Text(tr('Open a vacancy from a request')),
               ),
           ],
         ),
@@ -66,7 +67,7 @@ class _JobsManageScreenState extends ConsumerState<JobsManageScreen> {
           SizedBox(
             width: 260,
             child: TextField(
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search by title'),
+              decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Search by title')),
               onSubmitted: (v) => setState(() {
                 _search = v.trim();
                 _page = 1;
@@ -76,11 +77,11 @@ class _JobsManageScreenState extends ConsumerState<JobsManageScreen> {
           SizedBox(
             width: 200,
             child: EnumDropdown(
-              label: 'Status',
+              label: tr('Status'),
               values: Enums.jobStatus,
               value: _status,
               allowEmpty: true,
-              emptyLabel: 'All statuses',
+              emptyLabel: tr('All statuses'),
               onChanged: (v) => setState(() {
                 _status = v;
                 _page = 1;
@@ -93,10 +94,10 @@ class _JobsManageScreenState extends ConsumerState<JobsManageScreen> {
           value: data,
           onRetry: () => ref.invalidate(manageJobsProvider(filter)),
           builder: (p) => p.items.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.work_outline,
-                  title: 'No vacancies yet',
-                  message: 'Open an approved hiring request and choose "Create vacancy".',
+                  title: tr('No vacancies yet'),
+                  message: tr('Open an approved hiring request and choose "Create vacancy".'),
                 )
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Card(
@@ -106,10 +107,14 @@ class _JobsManageScreenState extends ConsumerState<JobsManageScreen> {
                         ListTile(
                           contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                           title: Text(j.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: Text('${j.departmentName}, ${j.location}\n'
-                              '${j.applicationCount} ${j.applicationCount == 1 ? 'application' : 'applications'}, '
-                              '${j.openings} ${j.openings == 1 ? 'opening' : 'openings'}'
-                              '${j.applicationDeadline != null ? ', closes ${Fmt.date(j.applicationDeadline)}' : ''}'),
+                          subtitle: Text([
+                            '${j.departmentName}, ${j.location}',
+                            [
+                              j.applicationCount == 1 ? tr('1 application') : tr('{0} applications', [j.applicationCount]),
+                              j.openings == 1 ? tr('1 opening') : tr('{0} openings', [j.openings]),
+                              if (j.applicationDeadline != null) tr('closes {0}', [Fmt.date(j.applicationDeadline)]),
+                            ].join(tr(', ')),
+                          ].join('\n')),
                           isThreeLine: true,
                           trailing: StatusChip(j.status),
                           onTap: () => context.go('/hr/jobs/${j.id}'),
@@ -176,7 +181,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
       } else if (widget.requestId != null) {
         // Pre-fill from the approved request; HR can still adjust the public wording.
         final r = HiringRequest(await api.getMap('/api/hiring-requests/${widget.requestId}'));
-        if (!r.canCreateJob) throw ApiException(statusCode: 409, message: 'This request is not approved or has no remaining positions.');
+        if (!r.canCreateJob) throw ApiException(statusCode: 409, message: tr('This request is not approved or has no remaining positions.'));
         _requestId = r.id;
         _requestTitle = r.title;
         _fill(r.title, r.departmentId, r.location, r.description, r.responsibilities, r.qualifications, r.minExperienceYears, r.educationLevel,
@@ -247,7 +252,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
       ref.invalidate(manageJobsProvider);
       ref.invalidate(manageJobProvider(id));
       if (!mounted) return;
-      showToast(context, publish ? 'Vacancy published' : 'Vacancy saved');
+      showToast(context, publish ? tr('Vacancy published') : tr('Vacancy saved'));
       context.go('/hr/jobs/$id');
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -262,7 +267,7 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
         maxLines: maxLines,
         minLines: maxLines > 1 ? 3 : 1,
         keyboardType: type,
-        decoration: InputDecoration(labelText: label, hintText: hint, alignLabelWithHint: maxLines > 1),
+        decoration: InputDecoration(labelText: tr(label), hintText: hint, alignLabelWithHint: maxLines > 1),
         validator: (v) => (required ? requiredValidator(v) : null) ?? validator?.call(v) ?? _error?.fieldError(key),
       );
 
@@ -270,47 +275,47 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
   Widget build(BuildContext context) {
     if (_loadError != null) return ErrorState(error: _loadError!);
     if (widget.id == null && widget.requestId == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.assignment_outlined,
-        title: 'Start from an approved hiring request',
-        message: 'Open the request and choose "Create vacancy" so the vacancy is linked to its approval.',
+        title: tr('Start from an approved hiring request'),
+        message: tr('Open the request and choose "Create vacancy" so the vacancy is linked to its approval.'),
       );
     }
     if (!_loaded) return const LoadingState();
     final depts = ref.watch(departmentsProvider).value ?? const <Department>[];
     return PageBody(maxWidth: 880, children: [
       PageHeader(
-        title: widget.id == null ? 'New vacancy' : 'Edit vacancy',
-        subtitle: _requestTitle == null ? null : 'Linked to the approved request "$_requestTitle". Candidates see everything on this page.',
+        title: widget.id == null ? tr('New vacancy') : tr('Edit vacancy'),
+        subtitle: _requestTitle == null ? null : tr('Linked to the approved request "{0}". Candidates see everything on this page.', [_requestTitle]),
       ),
       Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionCard(
-            title: 'Vacancy',
+            title: tr('Vacancy'),
             child: Column(children: [
-              _text('title', 'Job title', required: true),
+              _text('title', tr('Job title'), required: true),
               const Gap(),
               FieldRow([
                 DropdownButtonFormField<int>(
                   initialValue: _departmentId,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Department'),
+                  decoration: InputDecoration(labelText: tr('Department')),
                   items: [for (final d in depts) DropdownMenuItem(value: d.id, child: Text(d.name))],
-                  validator: (v) => v == null ? 'Choose a department' : null,
+                  validator: (v) => v == null ? tr('Choose a department') : null,
                   onChanged: (v) => setState(() => _departmentId = v),
                 ),
                 _text('openings', 'Openings', type: TextInputType.number, validator: (v) => positiveInt(v, min: 1, max: 500)),
               ]),
               const Gap(),
               FieldRow([
-                EnumDropdown(label: 'Employment type', values: Enums.employmentType, value: _employmentType, onChanged: (v) => setState(() => _employmentType = v!)),
-                EnumDropdown(label: 'Work mode', values: Enums.workMode, value: _workMode, onChanged: (v) => setState(() => _workMode = v!)),
+                EnumDropdown(label: tr('Employment type'), values: Enums.employmentType, value: _employmentType, onChanged: (v) => setState(() => _employmentType = v!)),
+                EnumDropdown(label: tr('Work mode'), values: Enums.workMode, value: _workMode, onChanged: (v) => setState(() => _workMode = v!)),
               ]),
               const Gap(),
               FieldRow([
                 _text('location', 'Location', required: true),
-                DateField(label: 'Application deadline', value: _deadline, firstDate: DateTime.now(), onChanged: (d) => setState(() => _deadline = d)),
+                DateField(label: tr('Application deadline'), value: _deadline, firstDate: DateTime.now(), onChanged: (d) => setState(() => _deadline = d)),
               ]),
               const Gap(),
               _text('description', 'Description', maxLines: 6, required: true),
@@ -322,35 +327,35 @@ class _JobFormScreenState extends ConsumerState<JobFormScreen> {
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Screening criteria',
+            title: tr('Screening criteria'),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('Screening compares each CV with these criteria and explains the score. It never rejects anyone on its own.',
+              Text(tr('Screening compares each CV with these criteria and explains the score. It never rejects anyone on its own.'),
                   style: Theme.of(context).textTheme.bodySmall),
               const Gap(),
               FieldRow([
                 _text('minExperienceYears', 'Minimum years of experience', type: TextInputType.number, validator: (v) => positiveInt(v, max: 50)),
-                EnumDropdown(label: 'Minimum education', values: Enums.educationLevel, value: _education, onChanged: (v) => setState(() => _education = v!)),
+                EnumDropdown(label: tr('Minimum education'), values: Enums.educationLevel, value: _education, onChanged: (v) => setState(() => _education = v!)),
               ]),
               const Gap(),
-              _text('certifications', 'Required certifications', hint: 'Separate with commas'),
+              _text('certifications', tr('Required certifications'), hint: tr('Separate with commas')),
               const Gap(18),
               SkillsEditor(skills: _skills, onChanged: (v) => setState(() => _skills = v)),
             ]),
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Salary',
+            title: tr('Salary'),
             child: FieldRow([
               _text('salaryMin', 'From', type: TextInputType.number, validator: optionalMoney),
               _text('salaryMax', 'To', type: TextInputType.number, validator: optionalMoney),
-              _text('currency', 'Currency', hint: 'USD', validator: (v) => (v ?? '').trim().isEmpty || v!.trim().length == 3 ? null : 'Use a 3-letter code'),
+              _text('currency', tr('Currency'), hint: tr('USD'), validator: (v) => (v ?? '').trim().isEmpty || v!.trim().length == 3 ? null : tr('Use a 3-letter code')),
             ]),
           ),
           const SizedBox(height: 20),
           Wrap(alignment: WrapAlignment.end, spacing: 10, runSpacing: 10, children: [
-            TextButton(onPressed: () => context.pop(), child: const Text('Cancel')),
-            BusyButton(label: widget.id == null ? 'Save as draft' : 'Save changes', outlined: true, onPressed: () => _save()),
-            if (widget.id == null) BusyButton(label: 'Save and publish', icon: Icons.public, onPressed: () => _save(publish: true)),
+            TextButton(onPressed: () => context.pop(), child: Text(tr('Cancel'))),
+            BusyButton(label: widget.id == null ? tr('Save as draft') : tr('Save changes'), outlined: true, onPressed: () => _save()),
+            if (widget.id == null) BusyButton(label: tr('Save and publish'), icon: Icons.public, onPressed: () => _save(publish: true)),
           ]),
         ]),
       ),
@@ -388,37 +393,37 @@ class JobManageScreen extends ConsumerWidget {
         children: [
           PageHeader(
             title: j.title,
-            subtitle: '${j.departmentName}, ${j.location}. ${j.applicationCount ?? 0} applications, ${j.hiredCount ?? 0} of ${j.openings} hired.',
+            subtitle: tr('{0}, {1}. {2} applications, {3} of {4} hired.', [j.departmentName, j.location, j.applicationCount ?? 0, j.hiredCount ?? 0, j.openings]),
             actions: [
               StatusChip(j.status),
               if (user.isHr && j.status != 'Archived' && j.status != 'Closed')
-                OutlinedButton.icon(onPressed: () => context.go('/hr/jobs/$id/edit'), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),
+                OutlinedButton.icon(onPressed: () => context.go('/hr/jobs/$id/edit'), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(tr('Edit'))),
               if (user.isHr && (j.status == 'Draft' || j.status == 'Unpublished'))
-                BusyButton(label: 'Publish', icon: Icons.public, onPressed: () => act('publish', 'Vacancy published')),
+                BusyButton(label: tr('Publish'), icon: Icons.public, onPressed: () => act('publish', tr('Vacancy published'))),
               if (user.isHr && j.status == 'Published')
-                BusyButton(label: 'Unpublish', outlined: true, onPressed: () => act('unpublish', 'Vacancy hidden from the job board')),
+                BusyButton(label: tr('Unpublish'), outlined: true, onPressed: () => act('unpublish', tr('Vacancy hidden from the job board'))),
               if (user.isHr && (j.status == 'Published' || j.status == 'Unpublished'))
                 BusyButton(
-                  label: 'Close',
+                  label: tr('Close'),
                   outlined: true,
                   onPressed: () async {
                     if (await confirmAction(context,
-                        title: 'Close this vacancy?',
-                        message: 'It stops accepting applications. Applicants already in the pipeline stay where they are.',
-                        confirmLabel: 'Close vacancy')) {
+                        title: tr('Close this vacancy?'),
+                        message: tr('It stops accepting applications. Applicants already in the pipeline stay where they are.'),
+                        confirmLabel: tr('Close vacancy'))) {
                       await act('close', 'Vacancy closed');
                     }
                   },
                 ),
               if (j.status == 'Closed' || j.status == 'Draft')
                 BusyButton(
-                  label: 'Archive',
+                  label: tr('Archive'),
                   outlined: true,
                   onPressed: () async {
                     if (await confirmAction(context,
-                        title: 'Archive this vacancy?',
-                        message: 'Archived vacancies are kept for reports but hidden from working lists.',
-                        confirmLabel: 'Archive')) {
+                        title: tr('Archive this vacancy?'),
+                        message: tr('Archived vacancies are kept for reports but hidden from working lists.'),
+                        confirmLabel: tr('Archive'))) {
                       await act('archive', 'Vacancy archived');
                     }
                   },
@@ -427,19 +432,19 @@ class JobManageScreen extends ConsumerWidget {
           ),
           Wrap(spacing: 10, runSpacing: 10, children: [
             OutlinedButton.icon(
-                onPressed: () => context.go('/hr/applications?jobId=$id'), icon: const Icon(Icons.list_alt, size: 18), label: const Text('Applicant list')),
+                onPressed: () => context.go('/hr/applications?jobId=$id'), icon: const Icon(Icons.list_alt, size: 18), label: Text(tr('Applicant list'))),
             if (j.hiringRequestId != null)
               OutlinedButton.icon(
                   onPressed: () => context.go('/hr/hiring-requests/${j.hiringRequestId}'),
                   icon: const Icon(Icons.assignment_outlined, size: 18),
-                  label: const Text('Hiring request')),
+                  label: Text(tr('Hiring request'))),
             if (user.isHr)
               OutlinedButton.icon(
                 onPressed: () async {
                   if (await PipelineConfigDialog.show(context, j) == true) refresh();
                 },
                 icon: const Icon(Icons.tune, size: 18),
-                label: const Text('Configure stages'),
+                label: Text(tr('Configure stages')),
               ),
           ]),
           const SizedBox(height: 16),
@@ -482,12 +487,12 @@ class PipelineBoard extends ConsumerWidget {
                       Container(width: 8, height: 8, decoration: BoxDecoration(color: statusColor(c.stage), shape: BoxShape.circle)),
                       const SizedBox(width: 8),
                       Expanded(child: Text(Fmt.enumLabel(c.stage), style: t.titleSmall)),
-                      Text('${c.count}', style: t.labelMedium),
+                      Text(tr('{0}', [c.count]), style: t.labelMedium),
                     ]),
                   ),
                   Expanded(
                     child: c.cards.isEmpty
-                        ? Center(child: Text('Empty', style: t.bodySmall))
+                        ? Center(child: Text(tr('Empty'), style: t.bodySmall))
                         : ListView(padding: const EdgeInsets.fromLTRB(8, 0, 8, 8), children: [
                             for (final card in c.cards)
                               Card(
@@ -503,12 +508,12 @@ class PipelineBoard extends ConsumerWidget {
                                       Expanded(
                                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                           Text(card.candidateName, style: t.labelLarge, overflow: TextOverflow.ellipsis),
-                                          Text('In stage ${Fmt.relative(card.stageChangedAt)}', style: t.bodySmall),
-                                          if (card.interviewCount > 0) Text('${card.interviewCount} interview${card.interviewCount == 1 ? '' : 's'}', style: t.bodySmall),
+                                          Text(tr('In stage {0}', [Fmt.relative(card.stageChangedAt)]), style: t.bodySmall),
+                                          if (card.interviewCount > 0) Text(card.interviewCount == 1 ? tr('1 interview') : tr('{0} interviews', [card.interviewCount]), style: t.bodySmall),
                                         ]),
                                       ),
                                       if (card.screeningScore != null)
-                                        Tooltip(message: 'Screening score (advisory)', child: ScoreRing(score: card.screeningScore!, size: 32)),
+                                        Tooltip(message: tr('Screening score (advisory)'), child: ScoreRing(score: card.screeningScore!, size: 32)),
                                     ]),
                                   ),
                                 ),
@@ -539,13 +544,12 @@ class _PipelineConfigDialogState extends ConsumerState<PipelineConfigDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Pipeline stages'),
+      title: Text(tr('Pipeline stages')),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Turn off stages this vacancy does not use. Received, hired, not selected and withdrawn are always kept. '
-                'A stage that still holds applicants cannot be turned off.',
+            Text(tr('Turn off stages this vacancy does not use. Received, hired, not selected and withdrawn are always kept. A stage that still holds applicants cannot be turned off.'),
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 8),
             for (final s in pipelineOrder)
@@ -554,23 +558,23 @@ class _PipelineConfigDialogState extends ConsumerState<PipelineConfigDialog> {
                 dense: true,
                 value: mandatoryStages.contains(s) || _enabled.contains(s),
                 title: Text(Fmt.enumLabel(s)),
-                subtitle: mandatoryStages.contains(s) ? const Text('Always on') : null,
+                subtitle: mandatoryStages.contains(s) ? Text(tr('Always on')) : null,
                 onChanged: mandatoryStages.contains(s) ? null : (v) => setState(() => v == true ? _enabled.add(s) : _enabled.remove(s)),
               ),
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
         BusyButton(
-          label: 'Save stages',
+          label: tr('Save stages'),
           onPressed: () async {
             final r = await runAction(
               context,
               () => ref.read(apiClientProvider).put('/api/jobs/${widget.job.id}/pipeline', {
                 'stages': [for (final s in pipelineOrder) if (_enabled.contains(s) || mandatoryStages.contains(s)) s],
               }),
-              success: 'Stages updated',
+              success: tr('Stages updated'),
             );
             if (r != null && context.mounted) Navigator.pop(context, true);
           },

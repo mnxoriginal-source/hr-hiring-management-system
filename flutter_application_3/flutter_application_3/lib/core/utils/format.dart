@@ -1,3 +1,4 @@
+import '../i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -17,19 +18,19 @@ class Fmt {
     final diff = DateTime.now().difference(d);
     if (diff.isNegative) {
       final ahead = d.difference(DateTime.now());
-      if (ahead.inDays >= 1) return 'in ${ahead.inDays} day${ahead.inDays == 1 ? '' : 's'}';
-      if (ahead.inHours >= 1) return 'in ${ahead.inHours} h';
-      return 'soon';
+      if (ahead.inDays >= 1) return ahead.inDays == 1 ? tr('in 1 day') : tr('in {0} days', [ahead.inDays]);
+      if (ahead.inHours >= 1) return tr('in {0} h', [ahead.inHours]);
+      return tr('soon');
     }
-    if (diff.inMinutes < 1) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
-    if (diff.inHours < 24) return '${diff.inHours} h ago';
-    if (diff.inDays < 7) return '${diff.inDays} d ago';
+    if (diff.inMinutes < 1) return tr('just now');
+    if (diff.inMinutes < 60) return tr('{0} min ago', [diff.inMinutes]);
+    if (diff.inHours < 24) return tr('{0} h ago', [diff.inHours]);
+    if (diff.inDays < 7) return tr('{0} d ago', [diff.inDays]);
     return date(d);
   }
 
   static String salary(double? min, double? max, String? currency) {
-    if (min == null && max == null) return 'Not disclosed';
+    if (min == null && max == null) return tr('Not disclosed');
     final f = NumberFormat.compact();
     final c = currency ?? '';
     if (min != null && max != null) return '${f.format(min)}–${f.format(max)} $c'.trim();
@@ -37,9 +38,9 @@ class Fmt {
   }
 
   static String fileSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-    return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
+    if (bytes < 1024) return tr('{0} B', [bytes]);
+    if (bytes < 1024 * 1024) return tr('{0} KB', [(bytes / 1024).toStringAsFixed(0)]);
+    return tr('{0} MB', [(bytes / 1024 / 1024).toStringAsFixed(1)]);
   }
 
   /// "TechnicalInterview" → "Technical interview", "FullTime" → "Full time", "OnSite" → "On-site".
@@ -58,10 +59,10 @@ class Fmt {
       'NoHire': 'No hire',
       'HighSchool': 'High school',
     };
-    if (special.containsKey(v)) return special[v]!;
+    if (special.containsKey(v)) return tr(special[v]!);
     final spaced = v.replaceAllMapped(RegExp(r'(?<=[a-z])(?=[A-Z])'), (_) => ' ');
     if (spaced.isEmpty) return v;
-    return spaced[0] + spaced.substring(1).toLowerCase();
+    return tr(spaced[0] + spaced.substring(1).toLowerCase());
   }
 }
 

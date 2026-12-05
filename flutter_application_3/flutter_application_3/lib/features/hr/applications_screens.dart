@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -49,15 +50,15 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
     return PageBody(
       onRefresh: () => ref.refresh(applicationsProvider(filter).future),
       children: [
-        const PageHeader(
-          title: 'Applicants',
-          subtitle: 'Screening scores are advisory. People decide every stage change.',
+        PageHeader(
+          title: tr('Applicants'),
+          subtitle: tr('Screening scores are advisory. People decide every stage change.'),
         ),
         Wrap(spacing: 10, runSpacing: 10, children: [
           SizedBox(
             width: 240,
             child: TextField(
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name or email'),
+              decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Name or email')),
               onSubmitted: (v) => setState(() {
                 _search = v.trim();
                 _page = 1;
@@ -69,11 +70,11 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
             child: DropdownButtonFormField<int?>(
               initialValue: _jobId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Vacancy'),
+              decoration: InputDecoration(labelText: tr('Vacancy')),
               items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('All vacancies')),
+                DropdownMenuItem<int?>(value: null, child: Text(tr('All vacancies'))),
                 for (final j in jobs) DropdownMenuItem<int?>(value: j.id, child: Text(j.title, overflow: TextOverflow.ellipsis)),
-                if (_jobId != null && !jobs.any((j) => j.id == _jobId)) DropdownMenuItem<int?>(value: _jobId, child: Text('Vacancy #$_jobId')),
+                if (_jobId != null && !jobs.any((j) => j.id == _jobId)) DropdownMenuItem<int?>(value: _jobId, child: Text(tr('Vacancy #{0}', [_jobId]))),
               ],
               onChanged: (v) => setState(() {
                 _jobId = v;
@@ -86,9 +87,9 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
             child: DropdownButtonFormField<String?>(
               initialValue: _stage,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Stage'),
+              decoration: InputDecoration(labelText: tr('Stage')),
               items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('All stages')),
+                DropdownMenuItem<String?>(value: null, child: Text(tr('All stages'))),
                 for (final s in pipelineOrder) DropdownMenuItem<String?>(value: s, child: Text(Fmt.enumLabel(s))),
               ],
               onChanged: (v) => setState(() {
@@ -101,11 +102,11 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
             width: 200,
             child: DropdownButtonFormField<String>(
               initialValue: _sort,
-              decoration: const InputDecoration(labelText: 'Sort by'),
-              items: const [
-                DropdownMenuItem(value: 'appliedAt', child: Text('Newest first')),
-                DropdownMenuItem(value: 'score', child: Text('Screening score')),
-                DropdownMenuItem(value: 'updated', child: Text('Recently moved')),
+              decoration: InputDecoration(labelText: tr('Sort by')),
+              items: [
+                DropdownMenuItem(value: 'appliedAt', child: Text(tr('Newest first'))),
+                DropdownMenuItem(value: 'score', child: Text(tr('Screening score'))),
+                DropdownMenuItem(value: 'updated', child: Text(tr('Recently moved'))),
               ],
               onChanged: (v) => setState(() => _sort = v!),
             ),
@@ -116,7 +117,7 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
           value: data,
           onRetry: () => ref.invalidate(applicationsProvider(filter)),
           builder: (p) => p.items.isEmpty
-              ? const EmptyState(icon: Icons.people_alt_outlined, title: 'No applicants match these filters')
+              ? EmptyState(icon: Icons.people_alt_outlined, title: tr('No applicants match these filters'))
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Card(
                     child: Column(children: [
@@ -148,7 +149,7 @@ class _ApplicationsScreenState extends ConsumerState<ApplicationsScreen> {
                                 width: 44,
                                 child: a.screeningScore == null
                                     ? Text('—', textAlign: TextAlign.center, style: t.bodySmall)
-                                    : Tooltip(message: 'Screening score (advisory)', child: ScoreRing(score: a.screeningScore!, size: 34)),
+                                    : Tooltip(message: tr('Screening score (advisory)'), child: ScoreRing(score: a.screeningScore!, size: 34)),
                               ),
                               const SizedBox(width: 12),
                               SizedBox(width: wide ? 170 : 120, child: Align(alignment: Alignment.centerRight, child: StatusChip(a.stage))),

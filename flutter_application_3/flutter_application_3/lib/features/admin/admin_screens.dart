@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,11 +29,11 @@ class AdminHomeScreen extends ConsumerWidget {
       onRefresh: () => ref.refresh(adminDashboardProvider.future),
       children: [
         PageHeader(
-          title: 'System overview',
-          subtitle: 'Accounts, hiring activity and email delivery across the organisation.',
+          title: tr('System overview'),
+          subtitle: tr('Accounts, hiring activity and email delivery across the organisation.'),
           actions: [
-            OutlinedButton.icon(onPressed: () => context.go('/admin/reports'), icon: const Icon(Icons.insert_chart_outlined, size: 18), label: const Text('Reports')),
-            FilledButton.icon(onPressed: () => context.go('/admin/users'), icon: const Icon(Icons.person_add_alt, size: 18), label: const Text('Manage HR accounts')),
+            OutlinedButton.icon(onPressed: () => context.go('/admin/reports'), icon: const Icon(Icons.insert_chart_outlined, size: 18), label: Text(tr('Reports'))),
+            FilledButton.icon(onPressed: () => context.go('/admin/users'), icon: const Icon(Icons.person_add_alt, size: 18), label: Text(tr('Manage HR accounts'))),
           ],
         ),
         AsyncBody<Map<String, dynamic>>(
@@ -42,31 +43,31 @@ class AdminHomeScreen extends ConsumerWidget {
             final activity = (d['recentActivity'] as List).map((e) => AuditLog(Map<String, dynamic>.from(e))).toList();
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ResponsiveGrid(minItemWidth: 170, children: [
-                StatTile(label: 'Active applications', value: '${d['activeApplications']}', icon: Icons.people_alt_outlined, emphasis: true),
-                StatTile(label: 'HR accounts', value: '${d['activeHrUsers']} active', hint: '${d['totalHrUsers']} in total', icon: Icons.badge_outlined, onTap: () => context.go('/admin/users')),
-                StatTile(label: 'Candidates', value: '${d['totalCandidates']}', icon: Icons.person_outline),
-                StatTile(label: 'Open vacancies', value: '${d['openJobs']}', icon: Icons.work_outline),
-                StatTile(label: 'Requests in review', value: '${d['hiringRequestsInReview']}', icon: Icons.assignment_outlined),
-                StatTile(label: 'Hires', value: '${d['hiresLast90Days']}', hint: 'Last 90 days', icon: Icons.how_to_reg_outlined),
+                StatTile(label: tr('Active applications'), value: '${d['activeApplications']}', icon: Icons.people_alt_outlined, emphasis: true),
+                StatTile(label: tr('HR accounts'), value: '${d['activeHrUsers']} active', hint: '${d['totalHrUsers']} in total', icon: Icons.badge_outlined, onTap: () => context.go('/admin/users')),
+                StatTile(label: tr('Candidates'), value: '${d['totalCandidates']}', icon: Icons.person_outline),
+                StatTile(label: tr('Open vacancies'), value: '${d['openJobs']}', icon: Icons.work_outline),
+                StatTile(label: tr('Requests in review'), value: '${d['hiringRequestsInReview']}', icon: Icons.assignment_outlined),
+                StatTile(label: tr('Hires'), value: '${d['hiresLast90Days']}', hint: tr('Last 90 days'), icon: Icons.how_to_reg_outlined),
               ]),
               const SizedBox(height: 16),
               _pair(
                 context,
-                SectionCard(title: 'Applications per month', child: ColumnChart(points: chartPoints(d['applicationsPerMonth']), valueLabel: 'applications')),
-                SectionCard(title: 'Active applications by stage', child: BarList(points: chartPoints(d['applicationsByStage']), hideZero: true, labelFor: Fmt.enumLabel)),
+                SectionCard(title: tr('Applications per month'), child: ColumnChart(points: chartPoints(d['applicationsPerMonth']), valueLabel: tr('applications'))),
+                SectionCard(title: tr('Active applications by stage'), child: BarList(points: chartPoints(d['applicationsByStage']), hideZero: true, labelFor: Fmt.enumLabel)),
               ),
               const SizedBox(height: 16),
               _pair(
                 context,
-                SectionCard(title: 'Hiring requests by status', child: BarList(points: chartPoints(d['hiringRequestsByStatus']), hideZero: true, labelFor: Fmt.enumLabel)),
-                SectionCard(title: 'Email delivery', child: EmailStatusRows(points: chartPoints(d['emailStatus']))),
+                SectionCard(title: tr('Hiring requests by status'), child: BarList(points: chartPoints(d['hiringRequestsByStatus']), hideZero: true, labelFor: Fmt.enumLabel)),
+                SectionCard(title: tr('Email delivery'), child: EmailStatusRows(points: chartPoints(d['emailStatus']))),
               ),
               const SizedBox(height: 16),
               SectionCard(
-                title: 'Recent activity',
-                trailing: TextButton(onPressed: () => context.go('/admin/audit'), child: const Text('Full audit log')),
+                title: tr('Recent activity'),
+                trailing: TextButton(onPressed: () => context.go('/admin/audit'), child: Text(tr('Full audit log'))),
                 child: activity.isEmpty
-                    ? Text('Nothing recorded yet.', style: t.bodySmall)
+                    ? Text(tr('Nothing recorded yet.'), style: t.bodySmall)
                     : Column(children: [for (final a in activity) _AuditTile(a)]),
               ),
             ]);
@@ -87,11 +88,11 @@ class EmailStatusRows extends StatelessWidget {
   const EmailStatusRows({super.key, required this.points});
   final List<ChartPoint> points;
 
-  static const _meta = {
-    'AcceptedByProvider': (Icons.mark_email_read_outlined, 'Accepted by the mail server', AppColors.success),
+  static final _meta = {
+    'AcceptedByProvider': (Icons.mark_email_read_outlined, tr('Accepted by the mail server'), AppColors.success),
     'Pending': (Icons.schedule_send_outlined, 'Waiting to send', AppColors.blue),
-    'Failed': (Icons.error_outline, 'Failed', AppColors.danger),
-    'NotConfigured': (Icons.settings_outlined, 'Not sent: no mail server configured', AppColors.warning),
+    'Failed': (Icons.error_outline, tr('Failed'), AppColors.danger),
+    'NotConfigured': (Icons.settings_outlined, tr('Not sent: no mail server configured'), AppColors.warning),
   };
 
   @override
@@ -110,7 +111,7 @@ class EmailStatusRows extends StatelessWidget {
           ]),
         ),
       const SizedBox(height: 8),
-      Text('"Accepted" means the mail server took the message. It does not confirm the message reached the inbox.', style: t.bodySmall),
+      Text(tr('"Accepted" means the mail server took the message. It does not confirm the message reached the inbox.'), style: t.bodySmall),
     ]);
   }
 }
@@ -127,7 +128,7 @@ class _AuditTile extends StatelessWidget {
       leading: const Icon(Icons.history, size: 20),
       title: Text(a.action, style: t.labelLarge),
       subtitle: Text([
-        a.userEmail ?? 'System',
+        a.userEmail ?? tr('System'),
         if (a.entityType != null) '${a.entityType} ${a.entityId ?? ''}'.trim(),
         if (a.details != null) a.details!,
       ].join(', '), maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -166,12 +167,12 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
       onRefresh: () => ref.refresh(hrUsersProvider(filter).future),
       children: [
         PageHeader(
-          title: 'HR accounts',
-          subtitle: 'Only administrators create HR accounts. OD, training and final-approval rights are permissions on an HR account.',
+          title: tr('HR accounts'),
+          subtitle: tr('Only administrators create HR accounts. OD, training and final-approval rights are permissions on an HR account.'),
           actions: [
             FilledButton.icon(
               icon: const Icon(Icons.person_add_alt, size: 18),
-              label: const Text('Add HR account'),
+              label: Text(tr('Add HR account')),
               onPressed: () async {
                 if (await HrUserDialog.show(context) == true) refresh();
               },
@@ -182,7 +183,7 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
           SizedBox(
             width: 260,
             child: TextField(
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Name or email'),
+              decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Name or email')),
               onSubmitted: (v) => setState(() {
                 _search = v.trim();
                 _page = 1;
@@ -190,10 +191,10 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
             ),
           ),
           SegmentedButton<bool?>(
-            segments: const [
-              ButtonSegment(value: null, label: Text('All')),
-              ButtonSegment(value: true, label: Text('Active')),
-              ButtonSegment(value: false, label: Text('Deactivated')),
+            segments: [
+              ButtonSegment(value: null, label: Text(tr('All'))),
+              ButtonSegment(value: true, label: Text(tr('Active'))),
+              ButtonSegment(value: false, label: Text(tr('Deactivated'))),
             ],
             selected: {_active},
             onSelectionChanged: (s) => setState(() {
@@ -207,7 +208,7 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
           value: ref.watch(hrUsersProvider(filter)),
           onRetry: () => ref.invalidate(hrUsersProvider(filter)),
           builder: (p) => p.items.isEmpty
-              ? const EmptyState(icon: Icons.badge_outlined, title: 'No HR accounts match')
+              ? EmptyState(icon: Icons.badge_outlined, title: tr('No HR accounts match'))
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Card(
                     child: Column(children: [
@@ -218,18 +219,18 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
                           leading: Avatar(u.fullName),
                           title: Text(u.fullName, style: t.titleSmall),
                           subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${u.email}${u.position != null ? ', ${u.position}' : ''}${u.departmentName != null ? ', ${u.departmentName}' : ''}'),
+                            Text([u.email, ?u.position, ?u.departmentName].join(tr(', '))),
                             const SizedBox(height: 4),
                             Wrap(spacing: 6, runSpacing: 4, children: [
                               for (final perm in u.permissions) TagChip(Permissions.label(perm)),
-                              if (u.mustChangePassword) const TagChip('Must change password', muted: false),
-                              Text(u.lastLoginAt == null ? 'Never signed in' : 'Last sign-in ${Fmt.relative(u.lastLoginAt!)}', style: t.bodySmall),
+                              if (u.mustChangePassword) TagChip(tr('Must change password'), muted: false),
+                              Text(u.lastLoginAt == null ? tr('Never signed in') : tr('Last sign-in {0}', [Fmt.relative(u.lastLoginAt!)]), style: t.bodySmall),
                             ]),
                           ]),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                            StatusChip(u.isActive ? 'Approved' : 'Rejected', label: u.isActive ? 'Active' : 'Deactivated'),
+                            StatusChip(u.isActive ? 'Approved' : 'Rejected', label: u.isActive ? 'Active' : tr('Deactivated')),
                             PopupMenuButton<String>(
-                              tooltip: 'Account actions',
+                              tooltip: tr('Account actions'),
                               onSelected: (v) async {
                                 switch (v) {
                                   case 'edit':
@@ -237,14 +238,14 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
                                   case 'toggle':
                                     final ok = u.isActive
                                         ? await confirmAction(context,
-                                            title: 'Deactivate ${u.fullName}?',
-                                            message: 'They are signed out everywhere immediately and cannot sign in until reactivated.',
-                                            confirmLabel: 'Deactivate',
+                                            title: tr('Deactivate {0}?', [u.fullName]),
+                                            message: tr('They are signed out everywhere immediately and cannot sign in until reactivated.'),
+                                            confirmLabel: tr('Deactivate'),
                                             destructive: true)
                                         : true;
                                     if (ok && context.mounted) {
                                       if (await runAction(context, () => api.post('/api/admin/hr-users/${u.id}/${u.isActive ? 'deactivate' : 'activate'}'),
-                                              success: u.isActive ? 'Account deactivated' : 'Account activated') !=
+                                              success: u.isActive ? tr('Account deactivated') : tr('Account activated')) !=
                                           null) {
                                         refresh();
                                       }
@@ -253,25 +254,25 @@ class _HrUsersScreenState extends ConsumerState<HrUsersScreen> {
                                     final pw = await _passwordPrompt(context, u.fullName);
                                     if (pw != null && context.mounted) {
                                       await runAction(context, () => api.post('/api/admin/hr-users/${u.id}/reset-password', {'newPassword': pw}),
-                                          success: 'Password reset. ${u.fullName} must change it at next sign-in.');
+                                          success: tr('Password reset. {0} must change it at next sign-in.', [u.fullName]));
                                       refresh();
                                     }
                                   case 'delete':
                                     if (await confirmAction(context,
-                                            title: 'Delete ${u.fullName}?',
-                                            message: 'The account is removed and its sessions end. Records they created keep their name for the audit trail.',
-                                            confirmLabel: 'Delete account',
+                                            title: tr('Delete {0}?', [u.fullName]),
+                                            message: tr('The account is removed and its sessions end. Records they created keep their name for the audit trail.'),
+                                            confirmLabel: tr('Delete account'),
                                             destructive: true) &&
                                         context.mounted) {
-                                      if (await runAction(context, () => api.delete('/api/admin/hr-users/${u.id}'), success: 'Account deleted') != null) refresh();
+                                      if (await runAction(context, () => api.delete('/api/admin/hr-users/${u.id}'), success: tr('Account deleted')) != null) refresh();
                                     }
                                 }
                               },
                               itemBuilder: (_) => [
-                                const PopupMenuItem(value: 'edit', child: Text('Edit details and permissions')),
-                                PopupMenuItem(value: 'toggle', enabled: u.id != me.id, child: Text(u.isActive ? 'Deactivate' : 'Activate')),
-                                const PopupMenuItem(value: 'reset', child: Text('Set a temporary password')),
-                                PopupMenuItem(value: 'delete', enabled: u.id != me.id, child: const Text('Delete')),
+                                PopupMenuItem(value: 'edit', child: Text(tr('Edit details and permissions'))),
+                                PopupMenuItem(value: 'toggle', enabled: u.id != me.id, child: Text(u.isActive ? tr('Deactivate') : tr('Activate'))),
+                                PopupMenuItem(value: 'reset', child: Text(tr('Set a temporary password'))),
+                                PopupMenuItem(value: 'delete', enabled: u.id != me.id, child: Text(tr('Delete'))),
                               ],
                             ),
                           ]),
@@ -293,26 +294,26 @@ Future<String?> _passwordPrompt(BuildContext context, String name) {
   return showDialog<String>(
     context: context,
     builder: (d) => AlertDialog(
-      title: Text('Temporary password for $name'),
+      title: Text(tr('Temporary password for {0}', [name])),
       content: SizedBox(
         width: 420,
         child: Form(
           key: key,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextFormField(controller: c, obscureText: true, decoration: const InputDecoration(labelText: 'Temporary password'), validator: passwordValidator),
+            TextFormField(controller: c, obscureText: true, decoration: InputDecoration(labelText: tr('Temporary password')), validator: passwordValidator),
             const Gap(),
-            Text('Share it with them privately. They must choose a new one when they sign in, and their current sessions end now.',
+            Text(tr('Share it with them privately. They must choose a new one when they sign in, and their current sessions end now.'),
                 style: Theme.of(d).textTheme.bodySmall),
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Cancel'))),
         FilledButton(
           onPressed: () {
             if (key.currentState!.validate()) Navigator.pop(d, c.text);
           },
-          child: const Text('Set password'),
+          child: Text(tr('Set password')),
         ),
       ],
     ),
@@ -353,48 +354,48 @@ class _HrUserDialogState extends ConsumerState<HrUserDialog> {
     final depts = ref.watch(departmentsProvider).value ?? const <Department>[];
     final t = Theme.of(context).textTheme;
     return AlertDialog(
-      title: Text(_isNew ? 'Add HR account' : 'Edit ${widget.user!.fullName}'),
+      title: Text(_isNew ? tr('Add HR account') : tr('Edit {0}', [widget.user!.fullName])),
       content: SizedBox(
         width: 520,
         child: Form(
           key: _form,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextFormField(controller: _name, decoration: const InputDecoration(labelText: 'Full name'), validator: (v) => requiredValidator(v) ?? _error?.fieldError('fullName')),
+              TextFormField(controller: _name, decoration: InputDecoration(labelText: tr('Full name')), validator: (v) => requiredValidator(v) ?? _error?.fieldError('fullName')),
               const Gap(),
               TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Work email'),
+                  decoration: InputDecoration(labelText: tr('Work email')),
                   validator: (v) => emailValidator(v) ?? _error?.fieldError('email')),
               if (_isNew) ...[
                 const Gap(),
                 TextFormField(
                   controller: _password,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Temporary password', helperText: 'They must change it at first sign-in.'),
+                  decoration: InputDecoration(labelText: tr('Temporary password'), helperText: tr('They must change it at first sign-in.')),
                   validator: (v) => passwordValidator(v) ?? _error?.fieldError('password'),
                 ),
               ],
               const Gap(),
               FieldRow([
-                TextFormField(controller: _phone, decoration: const InputDecoration(labelText: 'Phone (optional)')),
-                TextFormField(controller: _position, decoration: const InputDecoration(labelText: 'Position (optional)')),
+                TextFormField(controller: _phone, decoration: InputDecoration(labelText: tr('Phone (optional)'))),
+                TextFormField(controller: _position, decoration: InputDecoration(labelText: tr('Position (optional)'))),
               ]),
               const Gap(),
               DropdownButtonFormField<int?>(
                 initialValue: _dept,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Department (optional)'),
+                decoration: InputDecoration(labelText: tr('Department (optional)')),
                 items: [
-                  const DropdownMenuItem<int?>(value: null, child: Text('None')),
+                  DropdownMenuItem<int?>(value: null, child: Text(tr('None'))),
                   for (final d in depts) DropdownMenuItem<int?>(value: d.id, child: Text(d.name)),
                 ],
                 onChanged: (v) => setState(() => _dept = v),
               ),
               const Gap(18),
-              Text('Approval permissions', style: t.titleSmall),
-              Text('Who may review hiring requests at each stage.', style: t.bodySmall),
+              Text(tr('Approval permissions'), style: t.titleSmall),
+              Text(tr('Who may review hiring requests at each stage.'), style: t.bodySmall),
               for (final p in Permissions.all)
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
@@ -408,9 +409,9 @@ class _HrUserDialogState extends ConsumerState<HrUserDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
         BusyButton(
-          label: _isNew ? 'Create account' : 'Save changes',
+          label: _isNew ? tr('Create account') : tr('Save changes'),
           onPressed: () async {
             setState(() => _error = null);
             if (!_form.currentState!.validate()) return;
@@ -431,7 +432,7 @@ class _HrUserDialogState extends ConsumerState<HrUserDialog> {
                 await api.put('/api/admin/hr-users/${widget.user!.id}', body);
               }
               if (!context.mounted) return;
-              showToast(context, _isNew ? 'HR account created' : 'Account updated');
+              showToast(context, _isNew ? tr('HR account created') : tr('Account updated'));
               Navigator.pop(context, true);
             } on ApiException catch (e) {
               setState(() => _error = e);
@@ -469,49 +470,49 @@ class DepartmentsScreen extends ConsumerWidget {
         context: context,
         builder: (c) => StatefulBuilder(
           builder: (c, set) => AlertDialog(
-            title: Text(d == null ? 'New department' : 'Edit department'),
+            title: Text(d == null ? tr('New department') : tr('Edit department')),
             content: SizedBox(
               width: 420,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                TextField(controller: name, decoration: const InputDecoration(labelText: 'Name')),
+                TextField(controller: name, decoration: InputDecoration(labelText: tr('Name'))),
                 const Gap(),
-                TextField(controller: desc, maxLines: 2, decoration: const InputDecoration(labelText: 'Description (optional)')),
+                TextField(controller: desc, maxLines: 2, decoration: InputDecoration(labelText: tr('Description (optional)'))),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: active,
-                  title: const Text('Active'),
-                  subtitle: const Text('Inactive departments cannot be chosen for new requests.'),
+                  title: Text(tr('Active')),
+                  subtitle: Text(tr('Inactive departments cannot be chosen for new requests.')),
                   onChanged: (v) => set(() => active = v),
                 ),
               ]),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
               FilledButton(
                 onPressed: () {
                   if (name.text.trim().length >= 2) Navigator.pop(c, {'name': name.text.trim(), 'description': emptyToNull(desc.text), 'isActive': active});
                 },
-                child: const Text('Save'),
+                child: Text(tr('Save')),
               ),
             ],
           ),
         ),
       );
       if (body == null || !context.mounted) return;
-      final r = await runAction(context, () => d == null ? api.post('/api/departments', body) : api.put('/api/departments/${d.id}', body), success: 'Department saved');
+      final r = await runAction(context, () => d == null ? api.post('/api/departments', body) : api.put('/api/departments/${d.id}', body), success: tr('Department saved'));
       if (r != null) refresh();
     }
 
     return PageBody(maxWidth: 900, onRefresh: () => ref.refresh(allDepartmentsProvider.future), children: [
       PageHeader(
-        title: 'Departments',
-        actions: [FilledButton.icon(onPressed: () => edit(), icon: const Icon(Icons.add, size: 18), label: const Text('New department'))],
+        title: tr('Departments'),
+        actions: [FilledButton.icon(onPressed: () => edit(), icon: const Icon(Icons.add, size: 18), label: Text(tr('New department')))],
       ),
       AsyncBody<List<Department>>(
         value: ref.watch(allDepartmentsProvider),
         onRetry: () => ref.invalidate(allDepartmentsProvider),
         builder: (list) => list.isEmpty
-            ? const EmptyState(icon: Icons.apartment_outlined, title: 'No departments yet')
+            ? EmptyState(icon: Icons.apartment_outlined, title: tr('No departments yet'))
             : Card(
                 child: Column(children: [
                   for (final (i, d) in list.indexed) ...[
@@ -521,18 +522,18 @@ class DepartmentsScreen extends ConsumerWidget {
                       title: Text(d.name),
                       subtitle: d.description == null ? null : Text(d.description!),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (!d.isActive) const StatusChip('Unpublished', label: 'Inactive'),
-                        IconButton(tooltip: 'Edit', onPressed: () => edit(d), icon: const Icon(Icons.edit_outlined)),
+                        if (!d.isActive) StatusChip('Unpublished', label: tr('Inactive')),
+                        IconButton(tooltip: tr('Edit'), onPressed: () => edit(d), icon: const Icon(Icons.edit_outlined)),
                         IconButton(
-                          tooltip: 'Delete',
+                          tooltip: tr('Delete'),
                           onPressed: () async {
                             if (await confirmAction(context,
-                                    title: 'Delete ${d.name}?',
-                                    message: 'Departments that are still used by requests, vacancies or accounts cannot be deleted; deactivate them instead.',
-                                    confirmLabel: 'Delete',
+                                    title: tr('Delete {0}?', [d.name]),
+                                    message: tr('Departments that are still used by requests, vacancies or accounts cannot be deleted; deactivate them instead.'),
+                                    confirmLabel: tr('Delete'),
                                     destructive: true) &&
                                 context.mounted) {
-                              if (await runAction(context, () => api.delete('/api/departments/${d.id}'), success: 'Department deleted') != null) refresh();
+                              if (await runAction(context, () => api.delete('/api/departments/${d.id}'), success: tr('Department deleted')) != null) refresh();
                             }
                           },
                           icon: const Icon(Icons.delete_outline),
@@ -557,7 +558,7 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => PageBody(maxWidth: 900, children: [
-        const PageHeader(title: 'Settings', subtitle: 'Changes apply to new reviews and new screenings. Past results are not recalculated.'),
+        PageHeader(title: tr('Settings'), subtitle: tr('Changes apply to new reviews and new screenings. Past results are not recalculated.')),
         AsyncBody<List<ApprovalStage>>(
           value: ref.watch(approvalStagesProvider),
           onRetry: () => ref.invalidate(approvalStagesProvider),
@@ -589,9 +590,9 @@ class _StagesCardState extends ConsumerState<_StagesCard> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return SectionCard(
-      title: 'Hiring request approval path',
+      title: tr('Hiring request approval path'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Drag to reorder. A turned-off stage is skipped for requests that reach it after the change.', style: t.bodySmall),
+        Text(tr('Drag to reorder. A turned-off stage is skipped for requests that reach it after the change.'), style: t.bodySmall),
         const SizedBox(height: 8),
         ReorderableListView(
           shrinkWrap: true,
@@ -616,10 +617,10 @@ class _StagesCardState extends ConsumerState<_StagesCard> {
         Align(
           alignment: Alignment.centerRight,
           child: BusyButton(
-            label: 'Save approval path',
+            label: tr('Save approval path'),
             onPressed: () async {
               if (!_rows.any((r) => r['isActive'] == true)) {
-                showToast(context, 'Keep at least one stage on.', error: true);
+                showToast(context, tr('Keep at least one stage on.'), error: true);
                 return;
               }
               final r = await runAction(
@@ -629,7 +630,7 @@ class _StagesCardState extends ConsumerState<_StagesCard> {
                     for (final (i, r) in _rows.indexed) {'id': r['id'], 'sortOrder': i + 1, 'isActive': r['isActive'], 'name': r['name']},
                   ],
                 }),
-                success: 'Approval path saved',
+                success: tr('Approval path saved'),
               );
               if (r != null) ref.invalidate(approvalStagesProvider);
             },
@@ -648,7 +649,7 @@ class _WeightsCard extends ConsumerStatefulWidget {
 }
 
 class _WeightsCardState extends ConsumerState<_WeightsCard> {
-  static const _labels = {'skills': 'Skills', 'experience': 'Experience', 'education': 'Education', 'certifications': 'Certifications'};
+  static final _labels = {'skills': tr('Skills'), 'experience': tr('Experience'), 'education': tr('Education'), 'certifications': tr('Certifications')};
   late final Map<String, int> _w = {for (final k in _labels.keys) k: (widget.weights[k] as num?)?.toInt() ?? 0};
 
   int get _total => _w.values.fold(0, (a, b) => a + b);
@@ -658,35 +659,35 @@ class _WeightsCardState extends ConsumerState<_WeightsCard> {
     final t = Theme.of(context).textTheme;
     final ok = _total == 100;
     return SectionCard(
-      title: 'Screening weights',
+      title: tr('Screening weights'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('How much each criterion counts in the advisory score. The weights must add up to 100.', style: t.bodySmall),
+        Text(tr('How much each criterion counts in the advisory score. The weights must add up to 100.'), style: t.bodySmall),
         const SizedBox(height: 8),
         for (final k in _labels.keys)
           Row(children: [
-            SizedBox(width: 130, child: Text(_labels[k]!)),
+            SizedBox(width: 130, child: Text(tr(_labels[k]!))),
             Expanded(
               child: Slider(
                 value: _w[k]!.toDouble(),
                 max: 100,
                 divisions: 20,
-                label: '${_w[k]}',
+                label: tr('{0}', [_w[k]]),
                 onChanged: (v) => setState(() => _w[k] = v.round()),
               ),
             ),
-            SizedBox(width: 44, child: Text('${_w[k]}', textAlign: TextAlign.right, style: t.titleSmall)),
+            SizedBox(width: 44, child: Text(tr('{0}', [_w[k]]), textAlign: TextAlign.right, style: t.titleSmall)),
           ]),
         const SizedBox(height: 8),
         Row(children: [
           Icon(ok ? Icons.check_circle : Icons.info_outline, size: 18, color: ok ? AppColors.success : AppColors.warning),
           const SizedBox(width: 8),
-          Expanded(child: Text(ok ? 'Total is 100.' : 'Total is $_total. Adjust to 100 to save.', style: t.bodySmall)),
+          Expanded(child: Text(ok ? tr('Total is 100.') : tr('Total is {0}. Adjust to 100 to save.', [_total]), style: t.bodySmall)),
           BusyButton(
-            label: 'Save weights',
+            label: tr('Save weights'),
             onPressed: !ok
                 ? null
                 : () async {
-                    final r = await runAction(context, () => ref.read(apiClientProvider).put('/api/admin/screening-weights', _w), success: 'Weights saved');
+                    final r = await runAction(context, () => ref.read(apiClientProvider).put('/api/admin/screening-weights', _w), success: tr('Weights saved'));
                     if (r != null) ref.invalidate(screeningWeightsProvider);
                   },
           ),
@@ -727,27 +728,27 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     final filter = (action: _action, from: _from, to: _to, page: _page);
     final t = Theme.of(context).textTheme;
     return PageBody(maxWidth: 1300, children: [
-      const PageHeader(title: 'Audit log', subtitle: 'Security and data changes, newest first. Entries cannot be edited or deleted from the app.'),
+      PageHeader(title: tr('Audit log'), subtitle: tr('Security and data changes, newest first. Entries cannot be edited or deleted from the app.')),
       Wrap(spacing: 10, runSpacing: 10, children: [
         SizedBox(
           width: 240,
           child: TextField(
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Action, e.g. auth.login'),
+            decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Action, e.g. auth.login')),
             onSubmitted: (v) => setState(() {
               _action = v.trim();
               _page = 1;
             }),
           ),
         ),
-        SizedBox(width: 180, child: DateField(label: 'From', value: _from, onChanged: (d) => setState(() => _from = d))),
-        SizedBox(width: 180, child: DateField(label: 'To', value: _to, onChanged: (d) => setState(() => _to = d))),
+        SizedBox(width: 180, child: DateField(label: tr('From'), value: _from, onChanged: (d) => setState(() => _from = d))),
+        SizedBox(width: 180, child: DateField(label: tr('To'), value: _to, onChanged: (d) => setState(() => _to = d))),
       ]),
       const SizedBox(height: 16),
       AsyncBody<Paged<AuditLog>>(
         value: ref.watch(auditLogsProvider(filter)),
         onRetry: () => ref.invalidate(auditLogsProvider(filter)),
         builder: (p) => p.items.isEmpty
-            ? const EmptyState(icon: Icons.history, title: 'No entries match')
+            ? EmptyState(icon: Icons.history, title: tr('No entries match'))
             : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Card(
                   child: SingleChildScrollView(
@@ -755,19 +756,19 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     child: DataTable(
                       headingTextStyle: t.labelLarge,
                       dataTextStyle: t.bodySmall?.copyWith(color: t.bodyMedium?.color),
-                      columns: const [
-                        DataColumn(label: Text('When')),
-                        DataColumn(label: Text('User')),
-                        DataColumn(label: Text('Action')),
-                        DataColumn(label: Text('Record')),
-                        DataColumn(label: Text('Details')),
-                        DataColumn(label: Text('IP address')),
+                      columns: [
+                        DataColumn(label: Text(tr('When'))),
+                        DataColumn(label: Text(tr('User'))),
+                        DataColumn(label: Text(tr('Action'))),
+                        DataColumn(label: Text(tr('Record'))),
+                        DataColumn(label: Text(tr('Details'))),
+                        DataColumn(label: Text(tr('IP address'))),
                       ],
                       rows: [
                         for (final a in p.items)
                           DataRow(cells: [
                             DataCell(Text(Fmt.dateTime(a.createdAt.toLocal()))),
-                            DataCell(Text(a.userEmail ?? 'System')),
+                            DataCell(Text(a.userEmail ?? tr('System'))),
                             DataCell(Text(a.action)),
                             DataCell(Text('${a.entityType ?? ''} ${a.entityId ?? ''}'.trim())),
                             DataCell(ConstrainedBox(

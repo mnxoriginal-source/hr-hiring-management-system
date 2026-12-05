@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,32 +54,32 @@ class _Body extends ConsumerWidget {
     final closed = const {'Hired', 'Rejected', 'Withdrawn'}.contains(a.stage);
 
     final candidateCard = SectionCard(
-      title: 'Candidate',
+      title: tr('Candidate'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (c.headline != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(c.headline!, style: t.titleSmall)),
-        InfoRow('Email', c.email),
+        InfoRow(tr('Email'), c.email),
         InfoRow('Phone', c.phone ?? ''),
-        InfoRow('Location', [c.city, c.country].whereType<String>().join(', ')),
+        InfoRow(tr('Location'), [c.city, c.country].whereType<String>().join(', ')),
         if (c.linkedInUrl != null) InfoRow('LinkedIn', c.linkedInUrl!),
-        if (c.portfolioUrl != null) InfoRow('Portfolio', c.portfolioUrl!),
+        if (c.portfolioUrl != null) InfoRow(tr('Portfolio'), c.portfolioUrl!),
         if (c.summary != null) ...[const SizedBox(height: 8), Text(c.summary!)],
         if (c.skills.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(spacing: 6, runSpacing: 6, children: [for (final s in c.skills) TagChip(s)]),
         ],
         for (final (label, items, fmt) in [
-          ('Experience', c.experiences, (Map<String, dynamic> e) => '${e['title']} at ${e['company']}'),
-          ('Education', c.educations, (Map<String, dynamic> e) => '${e['degree']}, ${e['institution']}'),
-          ('Certifications', c.certifications, (Map<String, dynamic> e) => '${e['name']}${e['issuer'] != null ? ', ${e['issuer']}' : ''}'),
+          (tr('Experience'), c.experiences, (Map<String, dynamic> e) => '${e['title']} at ${e['company']}'),
+          (tr('Education'), c.educations, (Map<String, dynamic> e) => '${e['degree']}, ${e['institution']}'),
+          (tr('Certifications'), c.certifications, (Map<String, dynamic> e) => '${e['name']}${e['issuertr('] != null ? '), ${e['issuer']}' : ''}'),
         ])
           if (items.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text(label, style: t.titleSmall),
+            Text(tr(label), style: t.titleSmall),
             for (final e in items) Padding(padding: const EdgeInsets.only(top: 4), child: Text(fmt(e), style: t.bodyMedium)),
           ],
         if (a.coverLetter != null) ...[
           const SizedBox(height: 12),
-          Text('Cover letter', style: t.titleSmall),
+          Text(tr('Cover letter'), style: t.titleSmall),
           const SizedBox(height: 4),
           Text(a.coverLetter!),
         ],
@@ -86,21 +87,21 @@ class _Body extends ConsumerWidget {
     );
 
     final cvCard = SectionCard(
-      title: 'CV',
+      title: tr('CV'),
       child: a.cv == null
-          ? Text('No CV is attached to this application.', style: t.bodySmall)
+          ? Text(tr('No CV is attached to this application.'), style: t.bodySmall)
           : Row(children: [
               const Icon(Icons.description_outlined),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(a.cv!.fileName, style: t.titleSmall, overflow: TextOverflow.ellipsis),
-                  Text('${Fmt.fileSize(a.cv!.sizeBytes)}, ${Fmt.enumLabel(a.cv!.parseStatus).toLowerCase()}', style: t.bodySmall),
+                  Text(tr('{0}, {1}', [Fmt.fileSize(a.cv!.sizeBytes), Fmt.enumLabel(a.cv!.parseStatus).toLowerCase()]), style: t.bodySmall),
                 ]),
               ),
-              TextButton(onPressed: () => showDialog(context: context, builder: (_) => CvDetailsDialog(cvId: a.cv!.id)), child: const Text('Extracted data')),
+              TextButton(onPressed: () => showDialog(context: context, builder: (_) => CvDetailsDialog(cvId: a.cv!.id)), child: Text(tr('Extracted data'))),
               IconButton(
-                tooltip: 'Download original',
+                tooltip: tr('Download original'),
                 icon: const Icon(Icons.download_outlined),
                 onPressed: () => runAction(context, () async {
                   final f = await api.download('/api/cvs/${a.cv!.id}/download');
@@ -111,30 +112,30 @@ class _Body extends ConsumerWidget {
     );
 
     final screeningCard = SectionCard(
-      title: 'Screening',
+      title: tr('Screening'),
       trailing: user.isHr && a.cv != null
           ? TextButton(
               onPressed: () async {
-                if (await runAction(context, () => api.post('/api/applications/${a.id}/screening'), success: 'Screening updated') != null) refresh();
+                if (await runAction(context, () => api.post('/api/applications/${a.id}/screening'), success: tr('Screening updated')) != null) refresh();
               },
-              child: Text(a.latestScreening == null ? 'Run screening' : 'Run again'),
+              child: Text(a.latestScreening == null ? tr('Run screening') : tr('Run again')),
             )
           : null,
       child: a.latestScreening == null
-          ? Text(a.cv == null ? 'Screening needs a CV.' : 'Not screened yet.', style: t.bodySmall)
+          ? Text(a.cv == null ? tr('Screening needs a CV.') : tr('Not screened yet.'), style: t.bodySmall)
           : ScreeningExplanation(s: a.latestScreening!, canReview: user.isHr, onReviewed: refresh),
     );
 
     final stageCard = SectionCard(
-      title: 'Stage',
+      title: tr('Stage'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [StatusChip(a.stage), const Spacer(), Text('Applied ${Fmt.date(a.appliedAt)}', style: t.bodySmall)]),
+        Row(children: [StatusChip(a.stage), const Spacer(), Text(tr('Applied {0}', [Fmt.date(a.appliedAt)]), style: t.bodySmall)]),
         if (user.isHr && !closed) ...[
           const SizedBox(height: 14),
           if (moves.isNotEmpty)
             FilledButton.icon(
               icon: const Icon(Icons.swap_horiz, size: 18),
-              label: const Text('Move to another stage'),
+              label: Text(tr('Move to another stage')),
               onPressed: () async {
                 if (await MoveStageDialog.show(context, a, moves) == true) refresh();
               },
@@ -142,7 +143,7 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 8),
           OutlinedButton.icon(
             icon: const Icon(Icons.event_outlined, size: 18),
-            label: const Text('Schedule interview'),
+            label: Text(tr('Schedule interview')),
             onPressed: () async {
               final id = await ScheduleInterviewDialog.show(context, a);
               if (id != null) refresh();
@@ -152,7 +153,7 @@ class _Body extends ConsumerWidget {
             const SizedBox(height: 8),
             OutlinedButton.icon(
               icon: const Icon(Icons.local_offer_outlined, size: 18),
-              label: Text(a.offer == null ? 'Send offer' : 'Send a new offer'),
+              label: Text(a.offer == null ? tr('Send offer') : tr('Send a new offer')),
               onPressed: () async {
                 if (await OfferDialog.show(context, a) == true) refresh();
               },
@@ -163,7 +164,7 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             icon: const Icon(Icons.school_outlined, size: 18),
-            label: const Text('Create training plan'),
+            label: Text(tr('Create training plan')),
             onPressed: () => context.go('/hr/training/plans/new?applicationId=${a.id}'),
           ),
         ],
@@ -173,32 +174,32 @@ class _Body extends ConsumerWidget {
     final offerCard = a.offer == null
         ? null
         : SectionCard(
-            title: 'Offer',
+            title: tr('Offer'),
             trailing: StatusChip(a.offer!.status),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              InfoRow('Salary', a.offer!.salaryAmount == null ? '' : '${a.offer!.currency ?? ''} ${a.offer!.salaryAmount!.toStringAsFixed(0)}'.trim()),
-              InfoRow('Start date', Fmt.date(a.offer!.startDate)),
+              InfoRow(tr('Salary'), a.offer!.salaryAmount == null ? '' : '${a.offer!.currency ?? ''} ${a.offer!.salaryAmount!.toStringAsFixed(0)}'.trim()),
+              InfoRow(tr('Start date'), Fmt.date(a.offer!.startDate)),
               InfoRow('Sent', Fmt.dateTime(a.offer!.createdAt)),
-              if (a.offer!.respondedAt != null) InfoRow('Answered', Fmt.dateTime(a.offer!.respondedAt)),
-              if (a.offer!.candidateResponseNote != null) InfoRow('Candidate note', a.offer!.candidateResponseNote!),
+              if (a.offer!.respondedAt != null) InfoRow(tr('Answered'), Fmt.dateTime(a.offer!.respondedAt)),
+              if (a.offer!.candidateResponseNote != null) InfoRow(tr('Candidate note'), a.offer!.candidateResponseNote!),
               if (a.offer!.status == 'Accepted' && a.stage == 'Offer')
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text('The candidate accepted. Move them to Hired when the paperwork is done.', style: t.bodySmall?.copyWith(color: AppColors.success)),
+                  child: Text(tr('The candidate accepted. Move them to Hired when the paperwork is done.'), style: t.bodySmall?.copyWith(color: AppColors.success)),
                 ),
             ]),
           );
 
     final interviewsCard = SectionCard(
-      title: 'Interviews',
+      title: tr('Interviews'),
       child: a.interviews.isEmpty
-          ? Text('None scheduled.', style: t.bodySmall)
+          ? Text(tr('None scheduled.'), style: t.bodySmall)
           : Column(children: [
               for (final i in a.interviews)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('${Fmt.enumLabel(i.type)} interview, round ${i.round}'),
-                  subtitle: Text('${Fmt.dateTime(i.start)}${i.averageScore != null ? '\nAverage score ${i.averageScore!.toStringAsFixed(1)} of 5' : ''}'),
+                  title: Text(tr('{0} interview, round {1}', [Fmt.enumLabel(i.type), i.round])),
+                  subtitle: Text([Fmt.dateTime(i.start), if (i.averageScore != null) tr('Average score {0} of 5', [i.averageScore!.toStringAsFixed(1)])].join('\n')),
                   isThreeLine: i.averageScore != null,
                   trailing: StatusChip(i.status),
                   onTap: () => context.go('/hr/interviews/${i.id}'),
@@ -207,7 +208,7 @@ class _Body extends ConsumerWidget {
     );
 
     final historyCard = SectionCard(
-      title: 'History',
+      title: tr('History'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final h in a.history.reversed)
           Padding(
@@ -217,11 +218,11 @@ class _Body extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(h.fromStage == null ? 'Applied' : '${Fmt.enumLabel(h.fromStage!)} to ${Fmt.enumLabel(h.toStage)}', style: t.titleSmall),
-                  Text('${h.changedByName ?? 'Candidate'}, ${Fmt.dateTime(h.changedAt)}', style: t.bodySmall),
-                  if (h.reason != null) Text('Reason: ${h.reason}', style: t.bodySmall),
-                  if (h.internalNote != null) Text('Internal note: ${h.internalNote}', style: t.bodySmall),
-                  if (h.candidateMessage != null) Text('Told the candidate: ${h.candidateMessage}', style: t.bodySmall),
+                  Text(h.fromStage == null ? 'Applied' : tr('{0} to {1}', [Fmt.enumLabel(h.fromStage!), Fmt.enumLabel(h.toStage)]), style: t.titleSmall),
+                  Text('${h.changedByName ?? tr('Candidate')}, ${Fmt.dateTime(h.changedAt)}', style: t.bodySmall),
+                  if (h.reason != null) Text(tr('Reason: {0}', [h.reason]), style: t.bodySmall),
+                  if (h.internalNote != null) Text(tr('Internal note: {0}', [h.internalNote]), style: t.bodySmall),
+                  if (h.candidateMessage != null) Text(tr('Told the candidate: {0}', [h.candidateMessage]), style: t.bodySmall),
                 ]),
               ),
             ]),
@@ -250,8 +251,8 @@ class _Body extends ConsumerWidget {
       children: [
         PageHeader(
           title: c.fullName,
-          subtitle: 'Applied for ${a.jobTitle}, ${a.departmentName}',
-          actions: [OutlinedButton(onPressed: () => context.go('/hr/jobs/${a.jobId}'), child: const Text('Open vacancy'))],
+          subtitle: tr('Applied for {0}, {1}', [a.jobTitle, a.departmentName]),
+          actions: [OutlinedButton(onPressed: () => context.go('/hr/jobs/${a.jobId}'), child: Text(tr('Open vacancy')))],
         ),
         Breakpoints.isWide(context)
             ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -281,10 +282,10 @@ class ScreeningExplanation extends ConsumerWidget {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Advisory match score', style: t.titleSmall),
-            Text('Rule-based (${s.engineVersion}). It ranks and explains; it never rejects or moves anyone.', style: t.bodySmall),
+            Text(tr('Advisory match score'), style: t.titleSmall),
+            Text(tr('Rule-based ({0}). It ranks and explains; it never rejects or moves anyone.', [s.engineVersion]), style: t.bodySmall),
             const SizedBox(height: 4),
-            Text('Run ${Fmt.dateTime(s.createdAt)}${s.runByName != null ? ' by ${s.runByName}' : ' automatically'}', style: t.bodySmall),
+            Text(s.runByName != null ? tr('Run {0} by {1}', [Fmt.dateTime(s.createdAt), s.runByName]) : tr('Run {0} automatically', [Fmt.dateTime(s.createdAt)]), style: t.bodySmall),
           ]),
         ),
       ]),
@@ -295,7 +296,7 @@ class ScreeningExplanation extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(child: Text(c.name, style: t.labelLarge)),
-              Text('${c.score.toStringAsFixed(0)} / 100, weight ${c.weight}%', style: t.bodySmall),
+              Text(tr('{0} / 100, weight {1}%', [c.score.toStringAsFixed(0), c.weight]), style: t.bodySmall),
             ]),
             const SizedBox(height: 4),
             ClipRRect(
@@ -312,22 +313,22 @@ class ScreeningExplanation extends ConsumerWidget {
           for (final m in s.missingSkills) TagChip(m, muted: true),
         ]),
         const SizedBox(height: 4),
-        Text('Highlighted skills were found in the CV; struck-through skills were not.', style: t.bodySmall),
+        Text(tr('Highlighted skills were found in the CV; struck-through skills were not.'), style: t.bodySmall),
       ],
       const SizedBox(height: 12),
       if (s.reviewed)
-        Text('Reviewed by ${s.reviewedByName ?? 'HR'}${s.reviewNote != null ? ': "${s.reviewNote}"' : ''}', style: t.bodySmall?.copyWith(color: AppColors.success))
+        Text(tr('Reviewed by {0}', [s.reviewedByName ?? tr('HR')]) + (s.reviewNote != null ? ': "${s.reviewNote}"' : ''), style: t.bodySmall?.copyWith(color: AppColors.success))
       else if (canReview)
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             icon: const Icon(Icons.fact_check_outlined, size: 18),
-            label: const Text('Mark as reviewed'),
+            label: Text(tr('Mark as reviewed')),
             onPressed: () async {
-              final note = await _ask(context, 'Mark screening as reviewed', 'Note (optional)');
+              final note = await _ask(context, tr('Mark screening as reviewed'), tr('Note (optional)'));
               if (note == null || !context.mounted) return;
               if (await runAction(context, () => ref.read(apiClientProvider).post('/api/applications/screening/${s.id}/review', {'note': emptyToNull(note)}),
-                      success: 'Screening marked as reviewed') !=
+                      success: tr('Screening marked as reviewed')) !=
                   null) {
                 onReviewed();
               }
@@ -343,11 +344,11 @@ Future<String?> _ask(BuildContext context, String title, String label) {
   return showDialog<String>(
     context: context,
     builder: (d) => AlertDialog(
-      title: Text(title),
-      content: SizedBox(width: 420, child: TextField(controller: c, maxLines: 3, decoration: InputDecoration(labelText: label))),
+      title: Text(tr(title)),
+      content: SizedBox(width: 420, child: TextField(controller: c, maxLines: 3, decoration: InputDecoration(labelText: tr(label)))),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('Save')),
+        TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Cancel'))),
+        FilledButton(onPressed: () => Navigator.pop(d, c.text), child: Text(tr('Save'))),
       ],
     ),
   );
@@ -383,48 +384,48 @@ class _MoveStageDialogState extends ConsumerState<MoveStageDialog> {
   Widget build(BuildContext context) {
     final rejecting = _to == 'Rejected';
     return AlertDialog(
-      title: const Text('Move applicant'),
+      title: Text(tr('Move applicant')),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             DropdownButtonFormField<String>(
               initialValue: _to,
-              decoration: const InputDecoration(labelText: 'New stage'),
+              decoration: InputDecoration(labelText: tr('New stage')),
               items: [for (final s in widget.moves) DropdownMenuItem(value: s, child: Text(Fmt.enumLabel(s)))],
               onChanged: (v) => setState(() => _to = v!),
             ),
             const Gap(),
             if (rejecting) ...[
-              TextField(controller: _reason, decoration: const InputDecoration(labelText: 'Reason (required, kept internal)')),
+              TextField(controller: _reason, decoration: InputDecoration(labelText: tr('Reason (required, kept internal)'))),
               const Gap(),
             ],
             TextField(
               controller: _note,
               maxLines: 2,
-              decoration: InputDecoration(labelText: _backwards ? 'Why is it moving back? (required)' : 'Internal note (optional)'),
+              decoration: InputDecoration(labelText: _backwards ? tr('Why is it moving back? (required)') : tr('Internal note (optional)')),
             ),
             const Gap(),
             TextField(
               controller: _message,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Message to the candidate (optional)', helperText: 'Shown in their application timeline and notification.'),
+              decoration: InputDecoration(labelText: tr('Message to the candidate (optional)'), helperText: tr('Shown in their application timeline and notification.')),
             ),
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
         BusyButton(
-          label: rejecting ? 'Mark as not selected' : 'Move',
+          label: rejecting ? tr('Mark as not selected') : tr('Move'),
           destructive: rejecting,
           onPressed: () async {
             if (rejecting && _reason.text.trim().isEmpty) {
-              showToast(context, 'Add the reason for not selecting this candidate.', error: true);
+              showToast(context, tr('Add the reason for not selecting this candidate.'), error: true);
               return;
             }
             if (_backwards && _note.text.trim().isEmpty) {
-              showToast(context, 'Explain why the application moves back.', error: true);
+              showToast(context, tr('Explain why the application moves back.'), error: true);
               return;
             }
             final r = await runAction(
@@ -435,7 +436,7 @@ class _MoveStageDialogState extends ConsumerState<MoveStageDialog> {
                 'reason': emptyToNull(_reason.text),
                 'candidateMessage': emptyToNull(_message.text),
               }),
-              success: 'Moved to ${Fmt.enumLabel(_to)}',
+              success: tr('Moved to {0}', [Fmt.enumLabel(_to)]),
             );
             if (r != null && context.mounted) Navigator.pop(context, true);
           },
@@ -469,32 +470,32 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Send offer'),
+        title: Text(tr('Send offer')),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               FieldRow([
-                TextField(controller: _salary, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Salary')),
-                TextField(controller: _currency, decoration: const InputDecoration(labelText: 'Currency', hintText: 'USD')),
+                TextField(controller: _salary, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Salary'))),
+                TextField(controller: _currency, decoration: InputDecoration(labelText: tr('Currency'), hintText: tr('USD'))),
               ]),
               const Gap(),
-              DateField(label: 'Start date', value: _start, firstDate: DateTime.now(), onChanged: (d) => setState(() => _start = d)),
+              DateField(label: tr('Start date'), value: _start, firstDate: DateTime.now(), onChanged: (d) => setState(() => _start = d)),
               const Gap(),
-              TextField(controller: _message, maxLines: 4, decoration: const InputDecoration(labelText: 'Message to the candidate', alignLabelWithHint: true)),
+              TextField(controller: _message, maxLines: 4, decoration: InputDecoration(labelText: tr('Message to the candidate'), alignLabelWithHint: true)),
               const Gap(),
-              Text('The candidate is moved to the Offer stage and can accept or decline in their portal.', style: Theme.of(context).textTheme.bodySmall),
+              Text(tr('The candidate is moved to the Offer stage and can accept or decline in their portal.'), style: Theme.of(context).textTheme.bodySmall),
             ]),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
           BusyButton(
-            label: 'Send offer',
+            label: tr('Send offer'),
             icon: Icons.send_outlined,
             onPressed: () async {
               if (optionalMoney(_salary.text) != null) {
-                showToast(context, 'Enter a valid salary or leave it empty.', error: true);
+                showToast(context, tr('Enter a valid salary or leave it empty.'), error: true);
                 return;
               }
               final r = await runAction(
@@ -505,7 +506,7 @@ class _OfferDialogState extends ConsumerState<OfferDialog> {
                   'startDate': isoDay(_start),
                   'message': emptyToNull(_message.text),
                 }),
-                success: 'Offer sent',
+                success: tr('Offer sent'),
               );
               if (r != null && context.mounted) Navigator.pop(context, true);
             },
@@ -549,36 +550,36 @@ class _ScheduleInterviewDialogState extends ConsumerState<ScheduleInterviewDialo
     final t = Theme.of(context).textTheme;
     final round = widget.app.interviews.where((i) => i.type == _type && i.status != 'Cancelled').length + 1;
     return AlertDialog(
-      title: const Text('Schedule interview'),
+      title: Text(tr('Schedule interview')),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             FieldRow([
-              EnumDropdown(label: 'Type', values: Enums.interviewType, value: _type, onChanged: (v) => setState(() => _type = v!)),
-              EnumDropdown(label: 'Format', values: Enums.interviewMode, value: _mode, onChanged: (v) => setState(() => _mode = v!)),
+              EnumDropdown(label: tr('Type'), values: Enums.interviewType, value: _type, onChanged: (v) => setState(() => _type = v!)),
+              EnumDropdown(label: tr('Format'), values: Enums.interviewMode, value: _mode, onChanged: (v) => setState(() => _mode = v!)),
             ]),
             const Gap(),
             FieldRow([
-              DateField(label: 'Date', value: _day, firstDate: DateTime.now(), clearable: false, onChanged: (d) => setState(() => _day = d)),
+              DateField(label: tr('Date'), value: _day, firstDate: DateTime.now(), clearable: false, onChanged: (d) => setState(() => _day = d)),
               InkWell(
                 onTap: () async {
                   final tm = await showTimePicker(context: context, initialTime: _time);
                   if (tm != null) setState(() => _time = tm);
                 },
-                child: InputDecorator(decoration: const InputDecoration(labelText: 'Start time (your local time)'), child: Text(_time.format(context))),
+                child: InputDecorator(decoration: InputDecoration(labelText: tr('Start time (your local time)')), child: Text(_time.format(context))),
               ),
-              TextField(controller: _duration, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Minutes')),
+              TextField(controller: _duration, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Minutes'))),
             ]),
             const Gap(),
-            if (_mode == 'Online') TextField(controller: _link, decoration: const InputDecoration(labelText: 'Meeting link', hintText: 'https://')),
-            if (_mode == 'InPerson') TextField(controller: _location, decoration: const InputDecoration(labelText: 'Location')),
+            if (_mode == 'Online') TextField(controller: _link, decoration: InputDecoration(labelText: tr('Meeting link'), hintText: tr('https://'))),
+            if (_mode == 'InPerson') TextField(controller: _location, decoration: InputDecoration(labelText: tr('Location'))),
             if (_mode != 'Phone') const Gap(),
-            TextField(controller: _instructions, maxLines: 2, decoration: const InputDecoration(labelText: 'Instructions for the candidate')),
+            TextField(controller: _instructions, maxLines: 2, decoration: InputDecoration(labelText: tr('Instructions for the candidate'))),
             const Gap(),
-            TextField(controller: _notes, maxLines: 2, decoration: const InputDecoration(labelText: 'Internal notes (not shown to the candidate)')),
+            TextField(controller: _notes, maxLines: 2, decoration: InputDecoration(labelText: tr('Internal notes (not shown to the candidate)'))),
             const Gap(18),
-            Text('Interviewers', style: t.titleSmall),
+            Text(tr('Interviewers'), style: t.titleSmall),
             const SizedBox(height: 6),
             AsyncBody<List<LookupUser>>(
               value: directory,
@@ -596,24 +597,24 @@ class _ScheduleInterviewDialogState extends ConsumerState<ScheduleInterviewDialo
                 contentPadding: EdgeInsets.zero,
                 value: _moveStage,
                 title: Text('Move the applicant to ${Fmt.enumLabel('${_type == 'Hr' ? 'Hr' : _type}Interview')}'),
-                subtitle: const Text('Only when that stage is enabled and ahead of the current one.'),
+                subtitle: Text(tr('Only when that stage is enabled and ahead of the current one.')),
                 onChanged: (v) => setState(() => _moveStage = v ?? true),
               ),
-            Text('This will be round $round.', style: t.bodySmall),
+            Text(tr('This will be round {0}.', [round]), style: t.bodySmall),
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
         BusyButton(
-          label: 'Schedule',
+          label: tr('Schedule'),
           onPressed: () async {
             if (_day == null) {
-              showToast(context, 'Choose a date.', error: true);
+              showToast(context, tr('Choose a date.'), error: true);
               return;
             }
             if (_interviewers.isEmpty) {
-              showToast(context, 'Choose at least one interviewer.', error: true);
+              showToast(context, tr('Choose at least one interviewer.'), error: true);
               return;
             }
             final local = DateTime(_day!.year, _day!.month, _day!.day, _time.hour, _time.minute);
@@ -636,7 +637,7 @@ class _ScheduleInterviewDialogState extends ConsumerState<ScheduleInterviewDialo
                 'interviewerIds': _interviewers.toList(),
                 'moveApplicationStage': _moveStage && _type != 'Other',
               }),
-              success: 'Interview scheduled',
+              success: tr('Interview scheduled'),
             );
             if (r != null && context.mounted) Navigator.pop(context, (r['id'] as num).toInt());
           },

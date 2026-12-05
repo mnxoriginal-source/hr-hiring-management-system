@@ -1,3 +1,4 @@
+import '../i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -11,10 +12,10 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
-        onDark ? 'assets/brand/logo-icon-dark.svg' : 'assets/brand/logo-icon.svg',
+        onDark || Theme.of(context).brightness == Brightness.dark ? 'assets/brand/logo-icon-dark.svg' : 'assets/brand/logo-icon.svg',
         width: size,
         height: size,
-        semanticsLabel: 'HR Hiring Management System',
+        semanticsLabel: tr('HR Hiring Management System'),
       );
 }
 
@@ -28,20 +29,21 @@ class BrandLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final ink = onDark ? Colors.white : AppColors.navy;
+    final dark = onDark || Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? Colors.white : AppColors.navy;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        BrandMark(size: markSize, onDark: onDark),
+        BrandMark(size: markSize, onDark: dark),
         const SizedBox(width: 10),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('HR Hiring', style: t.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w800, height: 1.05)),
+            Text(tr('HR Hiring'), style: t.titleMedium?.copyWith(color: ink, fontWeight: FontWeight.w800, height: 1.05)),
             if (!compact)
-              Text('Management System',
-                  style: t.labelSmall?.copyWith(color: onDark ? Colors.white60 : AppColors.slate, height: 1.2)),
+              Text(tr('Management System'),
+                  style: t.labelSmall?.copyWith(color: dark ? Colors.white60 : AppColors.slate, height: 1.2)),
           ],
         ),
       ],

@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,19 +66,19 @@ class _HiringRequestsScreenState extends ConsumerState<HiringRequestsScreen> {
       onRefresh: () => ref.refresh(hiringRequestsProvider(filter).future),
       children: [
         PageHeader(
-          title: 'Hiring requests',
-          subtitle: 'Each request passes OD review, training review and final approval before a vacancy can be opened.',
+          title: tr('Hiring requests'),
+          subtitle: tr('Each request passes OD review, training review and final approval before a vacancy can be opened.'),
           actions: [
             if (user.isHr)
               FilledButton.icon(
-                  onPressed: () => context.go('/hr/hiring-requests/new'), icon: const Icon(Icons.add, size: 18), label: const Text('New hiring request')),
+                  onPressed: () => context.go('/hr/hiring-requests/new'), icon: const Icon(Icons.add, size: 18), label: Text(tr('New hiring request'))),
           ],
         ),
         Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
           SizedBox(
             width: 260,
             child: TextField(
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search by title'),
+              decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Search by title')),
               onSubmitted: (v) => setState(() {
                 _search = v.trim();
                 _page = 1;
@@ -87,11 +88,11 @@ class _HiringRequestsScreenState extends ConsumerState<HiringRequestsScreen> {
           SizedBox(
             width: 200,
             child: EnumDropdown(
-                label: 'Status',
+                label: tr('Status'),
                 values: Enums.hiringRequestStatus,
                 value: _status,
                 allowEmpty: true,
-                emptyLabel: 'All statuses',
+                emptyLabel: tr('All statuses'),
                 onChanged: (v) => setState(() {
                       _status = v;
                       _page = 1;
@@ -99,7 +100,7 @@ class _HiringRequestsScreenState extends ConsumerState<HiringRequestsScreen> {
           ),
           if (canReviewAny)
             FilterChip(
-                label: const Text('Waiting for my review'),
+                label: Text(tr('Waiting for my review')),
                 selected: _awaiting,
                 onSelected: (v) => setState(() {
                       _awaiting = v;
@@ -107,7 +108,7 @@ class _HiringRequestsScreenState extends ConsumerState<HiringRequestsScreen> {
                     })),
           if (user.isHr)
             FilterChip(
-                label: const Text('Created by me'),
+                label: Text(tr('Created by me')),
                 selected: _mine,
                 onSelected: (v) => setState(() {
                       _mine = v;
@@ -121,8 +122,8 @@ class _HiringRequestsScreenState extends ConsumerState<HiringRequestsScreen> {
           builder: (p) => p.items.isEmpty
               ? EmptyState(
                   icon: Icons.assignment_outlined,
-                  title: _awaiting ? 'Nothing is waiting for your review' : 'No hiring requests found',
-                  message: user.isHr && !_awaiting ? 'Start one to ask for approval to hire.' : null,
+                  title: _awaiting ? tr('Nothing is waiting for your review') : tr('No hiring requests found'),
+                  message: user.isHr && !_awaiting ? tr('Start one to ask for approval to hire.') : null,
                 )
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Card(
@@ -133,18 +134,18 @@ class _HiringRequestsScreenState extends ConsumerState<HiringRequestsScreen> {
                           contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                           title: Text(r.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text(
-                              '${r.departmentName}, ${r.headcount} ${r.headcount == 1 ? 'position' : 'positions'}, ${Fmt.enumLabel(r.priority).toLowerCase()} priority\n'
-                              'Raised by ${r.createdByName} ${Fmt.relative(r.createdAt)}'),
+                              '${r.departmentName}, ${r.headcount == 1 ? tr('1 position') : tr('{0} positions', [r.headcount])}, ${tr('{0} priority', [Fmt.enumLabel(r.priority)])}\n'
+                              '${tr('Raised by {0} {1}', [r.createdByName, Fmt.relative(r.createdAt)])}'),
                           isThreeLine: true,
                           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                             StatusChip(r.status),
                             if (r.currentStageName != null && r.status == 'InReview') ...[
                               const SizedBox(height: 4),
-                              Text('At ${r.currentStageName}', style: Theme.of(context).textTheme.bodySmall),
+                              Text(tr('At {0}', [r.currentStageName]), style: Theme.of(context).textTheme.bodySmall),
                             ],
                             if (r.canReview) ...[
                               const SizedBox(height: 4),
-                              Text('Your review', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.blue)),
+                              Text(tr('Your review'), style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.blue)),
                             ],
                           ]),
                           onTap: () => context.go('/hr/hiring-requests/${r.id}'),
@@ -269,7 +270,7 @@ class _HiringRequestFormScreenState extends ConsumerState<HiringRequestFormScree
       ref.invalidate(hiringRequestsProvider);
       ref.invalidate(hiringRequestProvider(id));
       if (!mounted) return;
-      showToast(context, submit ? 'Submitted for OD review' : 'Draft saved');
+      showToast(context, submit ? tr('Submitted for OD review') : tr('Draft saved'));
       context.go('/hr/hiring-requests/$id');
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -284,7 +285,7 @@ class _HiringRequestFormScreenState extends ConsumerState<HiringRequestFormScree
         maxLines: maxLines,
         minLines: maxLines > 1 ? 3 : 1,
         keyboardType: type,
-        decoration: InputDecoration(labelText: label, hintText: hint, alignLabelWithHint: maxLines > 1),
+        decoration: InputDecoration(labelText: tr(label), hintText: hint, alignLabelWithHint: maxLines > 1),
         validator: (v) => (required ? requiredValidator(v) : null) ?? validator?.call(v) ?? _error?.fieldError(key),
       );
 
@@ -294,35 +295,35 @@ class _HiringRequestFormScreenState extends ConsumerState<HiringRequestFormScree
     if (!_loaded) return const LoadingState();
     return PageBody(maxWidth: 880, children: [
       PageHeader(
-        title: widget.id == null ? 'New hiring request' : 'Edit hiring request',
-        subtitle: 'Describe the role and why it is needed. Reviewers see exactly what you write here.',
+        title: widget.id == null ? tr('New hiring request') : tr('Edit hiring request'),
+        subtitle: tr('Describe the role and why it is needed. Reviewers see exactly what you write here.'),
       ),
       Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionCard(
-            title: 'The role',
+            title: tr('The role'),
             child: Column(children: [
-              _text('title', 'Job title', required: true),
+              _text('title', tr('Job title'), required: true),
               const Gap(),
               FieldRow([
                 DropdownButtonFormField<int>(
                   initialValue: _departmentId,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Department'),
+                  decoration: InputDecoration(labelText: tr('Department')),
                   items: [for (final d in depts.where((d) => d.isActive || d.id == _departmentId)) DropdownMenuItem(value: d.id, child: Text(d.name))],
-                  validator: (v) => v == null ? 'Choose a department' : null,
+                  validator: (v) => v == null ? tr('Choose a department') : null,
                   onChanged: (v) => setState(() => _departmentId = v),
                 ),
                 _text('headcount', 'Positions to fill', type: TextInputType.number, validator: (v) => positiveInt(v, min: 1, max: 500)),
               ]),
               const Gap(),
               FieldRow([
-                EnumDropdown(label: 'Employment type', values: Enums.employmentType, value: _employmentType, onChanged: (v) => setState(() => _employmentType = v!)),
-                EnumDropdown(label: 'Work mode', values: Enums.workMode, value: _workMode, onChanged: (v) => setState(() => _workMode = v!)),
+                EnumDropdown(label: tr('Employment type'), values: Enums.employmentType, value: _employmentType, onChanged: (v) => setState(() => _employmentType = v!)),
+                EnumDropdown(label: tr('Work mode'), values: Enums.workMode, value: _workMode, onChanged: (v) => setState(() => _workMode = v!)),
               ]),
               const Gap(),
-              _text('location', 'Location', required: true, hint: 'City, or "Remote"'),
+              _text('location', tr('Location'), required: true, hint: tr('City, or "Remote"')),
               const Gap(),
               _text('description', 'Description', maxLines: 6, required: true),
               const Gap(),
@@ -333,11 +334,11 @@ class _HiringRequestFormScreenState extends ConsumerState<HiringRequestFormScree
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Requirements',
+            title: tr('Requirements'),
             child: Column(children: [
               FieldRow([
                 _text('minExperienceYears', 'Minimum years of experience', type: TextInputType.number, validator: (v) => positiveInt(v, max: 50)),
-                EnumDropdown(label: 'Minimum education', values: Enums.educationLevel, value: _education, onChanged: (v) => setState(() => _education = v!)),
+                EnumDropdown(label: tr('Minimum education'), values: Enums.educationLevel, value: _education, onChanged: (v) => setState(() => _education = v!)),
               ]),
               const Gap(18),
               SkillsEditor(skills: _skills, onChanged: (v) => setState(() => _skills = v)),
@@ -345,7 +346,7 @@ class _HiringRequestFormScreenState extends ConsumerState<HiringRequestFormScree
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Budget and timing',
+            title: tr('Budget and timing'),
             child: Column(children: [
               FieldRow([
                 _text('salaryMin', 'Salary from', type: TextInputType.number, validator: optionalMoney),
@@ -353,24 +354,24 @@ class _HiringRequestFormScreenState extends ConsumerState<HiringRequestFormScree
                   final e = optionalMoney(v);
                   if (e != null) return e;
                   final lo = parseMoney(_c['salaryMin']!.text), hi = parseMoney(v ?? '');
-                  return lo != null && hi != null && hi < lo ? 'Must be at least the starting salary' : null;
+                  return lo != null && hi != null && hi < lo ? tr('Must be at least the starting salary') : null;
                 }),
-                _text('currency', 'Currency', hint: 'USD', validator: (v) => (v ?? '').trim().isEmpty || v!.trim().length == 3 ? null : 'Use a 3-letter code'),
+                _text('currency', tr('Currency'), hint: tr('USD'), validator: (v) => (v ?? '').trim().isEmpty || v!.trim().length == 3 ? null : tr('Use a 3-letter code')),
               ]),
               const Gap(),
               FieldRow([
-                EnumDropdown(label: 'Priority', values: Enums.priority, value: _priority, onChanged: (v) => setState(() => _priority = v!)),
-                DateField(label: 'Expected hire date', value: _expected, firstDate: DateTime.now(), onChanged: (d) => setState(() => _expected = d)),
+                EnumDropdown(label: tr('Priority'), values: Enums.priority, value: _priority, onChanged: (v) => setState(() => _priority = v!)),
+                DateField(label: tr('Expected hire date'), value: _expected, firstDate: DateTime.now(), onChanged: (d) => setState(() => _expected = d)),
               ]),
               const Gap(),
-              _text('reason', 'Business reason', maxLines: 3, required: true, hint: 'Why is this hire needed now?'),
+              _text('reason', tr('Business reason'), maxLines: 3, required: true, hint: tr('Why is this hire needed now?')),
             ]),
           ),
           const SizedBox(height: 20),
           Wrap(alignment: WrapAlignment.end, spacing: 10, runSpacing: 10, children: [
-            TextButton(onPressed: () => context.pop(), child: const Text('Cancel')),
-            BusyButton(label: 'Save draft', outlined: true, onPressed: () => _save(submit: false)),
-            BusyButton(label: 'Save and submit for review', icon: Icons.send_outlined, onPressed: () => _save(submit: true)),
+            TextButton(onPressed: () => context.pop(), child: Text(tr('Cancel'))),
+            BusyButton(label: tr('Save draft'), outlined: true, onPressed: () => _save(submit: false)),
+            BusyButton(label: tr('Save and submit for review'), icon: Icons.send_outlined, onPressed: () => _save(submit: true)),
           ]),
         ]),
       ),
@@ -410,43 +411,43 @@ class _Detail extends ConsumerWidget {
 
     final main = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionCard(
-        title: 'Role',
+        title: tr('Role'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          InfoRow('Department', r.departmentName),
-          InfoRow('Positions', '${r.headcount}${r.status == 'Approved' ? ' (${r.remainingHeadcount} not yet assigned to a vacancy)' : ''}'),
-          InfoRow('Employment', '${Fmt.enumLabel(r.employmentType)}, ${Fmt.enumLabel(r.workMode).toLowerCase()}'),
-          InfoRow('Location', r.location),
-          InfoRow('Experience', '${r.minExperienceYears}+ years'),
-          InfoRow('Education', Fmt.enumLabel(r.educationLevel)),
-          InfoRow('Salary', Fmt.salary(r.salaryMin, r.salaryMax, r.currency)),
-          InfoRow('Priority', Fmt.enumLabel(r.priority)),
-          InfoRow('Expected hire', Fmt.date(r.expectedHireDate)),
+          InfoRow(tr('Department'), r.departmentName),
+          InfoRow(tr('Positions'), '${r.headcount}${r.status == 'Approved' ? ' (${r.remainingHeadcount} not yet assigned to a vacancy)' : ''}'),
+          InfoRow(tr('Employment'), tr('{0}, {1}', [Fmt.enumLabel(r.employmentType), Fmt.enumLabel(r.workMode).toLowerCase()])),
+          InfoRow(tr('Location'), r.location),
+          InfoRow(tr('Experience'), tr('{0}+ years', [r.minExperienceYears])),
+          InfoRow(tr('Education'), Fmt.enumLabel(r.educationLevel)),
+          InfoRow(tr('Salary'), Fmt.salary(r.salaryMin, r.salaryMax, r.currency)),
+          InfoRow(tr('Priority'), Fmt.enumLabel(r.priority)),
+          InfoRow(tr('Expected hire'), Fmt.date(r.expectedHireDate)),
           const SizedBox(height: 12),
-          Text('Description', style: Theme.of(context).textTheme.titleSmall),
+          Text(tr('Description'), style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 6),
           Text(r.description),
           if (r.responsibilities != null) ...[
             const SizedBox(height: 12),
-            Text('Responsibilities', style: Theme.of(context).textTheme.titleSmall),
+            Text(tr('Responsibilities'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             Text(r.responsibilities!),
           ],
           if (r.qualifications != null) ...[
             const SizedBox(height: 12),
-            Text('Qualifications', style: Theme.of(context).textTheme.titleSmall),
+            Text(tr('Qualifications'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             Text(r.qualifications!),
           ],
           const SizedBox(height: 12),
-          Text('Business reason', style: Theme.of(context).textTheme.titleSmall),
+          Text(tr('Business reason'), style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 6),
           Text(r.reason),
           if (r.skills.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text('Skills', style: Theme.of(context).textTheme.titleSmall),
+            Text(tr('Skills'), style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final s in r.skills) TagChip(s.isRequired ? s.name : '${s.name} (nice to have)', highlighted: s.isRequired),
+              for (final s in r.skills) TagChip(s.isRequired ? s.name : tr('{0} (nice to have)', [s.name]), highlighted: s.isRequired),
             ]),
           ],
         ]),
@@ -454,7 +455,7 @@ class _Detail extends ConsumerWidget {
       if (r.trainingRequirements.isNotEmpty) ...[
         const SizedBox(height: 16),
         SectionCard(
-          title: 'Training requirements',
+          title: tr('Training requirements'),
           child: Column(children: [
             for (final t in r.trainingRequirements)
               ListTile(
@@ -464,7 +465,7 @@ class _Detail extends ConsumerWidget {
                 subtitle: Text([
                   Fmt.enumLabel(t.type),
                   if (t.durationHours != null) '${t.durationHours} hours',
-                  t.isMandatory ? 'mandatory' : 'optional',
+                  t.isMandatory ? tr('mandatory') : tr('optional'),
                   if (t.description != null) '\n${t.description}',
                 ].join(', ').replaceAll(', \n', '\n')),
               ),
@@ -474,13 +475,13 @@ class _Detail extends ConsumerWidget {
       if (r.jobs.isNotEmpty) ...[
         const SizedBox(height: 16),
         SectionCard(
-          title: 'Vacancies opened from this request',
+          title: tr('Vacancies opened from this request'),
           child: Column(children: [
             for (final j in r.jobs)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(j.title),
-                subtitle: Text('${j.openings} ${j.openings == 1 ? 'opening' : 'openings'}, ${j.applicationCount} applications'),
+                subtitle: Text('${j.openings == 1 ? tr('1 opening') : tr('{0} openings', [j.openings])}, ${tr('{0} applications', [j.applicationCount])}'),
                 trailing: StatusChip(j.status),
                 onTap: () => context.go('/hr/jobs/${j.id}'),
               ),
@@ -490,18 +491,18 @@ class _Detail extends ConsumerWidget {
     ]);
 
     final side = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionCard(title: 'Approval path', child: ApprovalTrack(request: r)),
+      SectionCard(title: tr('Approval path'), child: ApprovalTrack(request: r)),
       if (r.canReview) ...[
         const SizedBox(height: 16),
         SectionCard(
-          title: 'Your review',
+          title: tr('Your review'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('This request is waiting at ${r.currentStageName}. Your decision is recorded with your name.',
+            Text(tr('This request is waiting at {0}. Your decision is recorded with your name.', [r.currentStageName]),
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             FilledButton.icon(
               icon: const Icon(Icons.rate_review_outlined, size: 18),
-              label: const Text('Review request'),
+              label: Text(tr('Review request')),
               onPressed: () async {
                 final ok = await ReviewDialog.show(context, ref, r);
                 if (ok == true) refresh();
@@ -517,38 +518,38 @@ class _Detail extends ConsumerWidget {
       children: [
         PageHeader(
           title: r.title,
-          subtitle: 'Raised by ${r.createdByName} on ${Fmt.date(r.createdAt)}',
+          subtitle: tr('Raised by {0} on {1}', [r.createdByName, Fmt.date(r.createdAt)]),
           actions: [
             StatusChip(r.status),
             if (r.canEdit)
-              OutlinedButton.icon(onPressed: () => context.go('/hr/hiring-requests/${r.id}/edit'), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),
+              OutlinedButton.icon(onPressed: () => context.go('/hr/hiring-requests/${r.id}/edit'), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(tr('Edit'))),
             if (r.canSubmit)
               BusyButton(
-                label: r.status == 'ChangesRequested' ? 'Resubmit for review' : 'Submit for review',
+                label: r.status == 'ChangesRequested' ? tr('Resubmit for review') : tr('Submit for review'),
                 icon: Icons.send_outlined,
                 onPressed: () async {
-                  if (await runAction(context, () => api.post('/api/hiring-requests/${r.id}/submit'), success: 'Submitted for review') != null) refresh();
+                  if (await runAction(context, () => api.post('/api/hiring-requests/${r.id}/submit'), success: tr('Submitted for review')) != null) refresh();
                 },
               ),
             if (r.canCreateJob)
               FilledButton.icon(
                 onPressed: () => context.go('/hr/jobs/new?requestId=${r.id}'),
                 icon: const Icon(Icons.work_outline, size: 18),
-                label: const Text('Create vacancy'),
+                label: Text(tr('Create vacancy')),
               ),
             if (r.canCancel)
               TextButton(
                 onPressed: () async {
                   final ok = await confirmAction(context,
-                      title: 'Cancel this request?',
-                      message: 'The request stops where it is and cannot be reopened. Approvals already given stay in the history.',
-                      confirmLabel: 'Cancel request',
+                      title: tr('Cancel this request?'),
+                      message: tr('The request stops where it is and cannot be reopened. Approvals already given stay in the history.'),
+                      confirmLabel: tr('Cancel request'),
                       destructive: true);
                   if (ok && context.mounted) {
-                    if (await runAction(context, () => api.post('/api/hiring-requests/${r.id}/cancel'), success: 'Request cancelled') != null) refresh();
+                    if (await runAction(context, () => api.post('/api/hiring-requests/${r.id}/cancel'), success: tr('Request cancelled')) != null) refresh();
                   }
                 },
-                child: const Text('Cancel request'),
+                child: Text(tr('Cancel request')),
               ),
           ],
         ),
@@ -590,10 +591,10 @@ class ApprovalTrack extends StatelessWidget {
           final passed = last?.decision == 'Approved' && !isCurrent;
           final (Color color, IconData icon, String state) = switch ((passed, isCurrent, last?.decision)) {
             (true, _, _) => (AppColors.success, Icons.check_circle, 'Approved'),
-            (_, true, _) => (AppColors.blue, Icons.radio_button_checked, 'Waiting for review'),
+            (_, true, _) => (AppColors.blue, Icons.radio_button_checked, tr('Waiting for review')),
             (_, _, 'Rejected') => (AppColors.danger, Icons.cancel, 'Rejected'),
             (_, _, 'ChangesRequested') => (AppColors.warning, Icons.change_circle, 'Changes requested'),
-            _ => (AppColors.slate, Icons.radio_button_unchecked, submitted ? 'Not reached' : 'Not started'),
+            _ => (AppColors.slate, Icons.radio_button_unchecked, submitted ? tr('Not reached') : tr('Not started')),
           };
           return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, color: color, size: 22),
@@ -604,8 +605,8 @@ class ApprovalTrack extends StatelessWidget {
                 Text(state, style: t.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
                 for (final a in history) ...[
                   const SizedBox(height: 6),
-                  Text('${Fmt.enumLabel(a.decision)} by ${a.reviewerName}, ${Fmt.dateTime(a.createdAt)}', style: t.bodySmall),
-                  if (a.comments != null) Text('"${a.comments}"', style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+                  Text(tr('{0} by {1}, {2}', [Fmt.enumLabel(a.decision), a.reviewerName, Fmt.dateTime(a.createdAt)]), style: t.bodySmall),
+                  if (a.comments != null) Text(tr('"{0}"', [a.comments]), style: t.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
                 ],
               ]),
             ),
@@ -614,7 +615,7 @@ class ApprovalTrack extends StatelessWidget {
       ],
       if (!submitted) ...[
         const SizedBox(height: 12),
-        Text('Submit the request to start the approval path.', style: t.bodySmall),
+        Text(tr('Submit the request to start the approval path.'), style: t.bodySmall),
       ],
     ]);
   }
@@ -656,25 +657,25 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, set) => AlertDialog(
-          title: const Text('Add training requirement'),
+          title: Text(tr('Add training requirement')),
           content: SizedBox(
             width: 420,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
+              TextField(controller: title, decoration: InputDecoration(labelText: tr('Title'))),
               const Gap(),
-              EnumDropdown(label: 'Type', values: Enums.trainingRequirementType, value: type, onChanged: (v) => set(() => type = v!)),
+              EnumDropdown(label: tr('Type'), values: Enums.trainingRequirementType, value: type, onChanged: (v) => set(() => type = v!)),
               const Gap(),
-              TextField(controller: hours, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Duration in hours (optional)')),
+              TextField(controller: hours, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Duration in hours (optional)'))),
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: mandatory,
-                title: const Text('Mandatory'),
+                title: Text(tr('Mandatory')),
                 onChanged: (v) => set(() => mandatory = v ?? true),
               ),
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(c), child: Text(tr('Cancel'))),
             FilledButton(
               onPressed: () {
                 if (title.text.trim().length < 2) return;
@@ -685,7 +686,7 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
                   'isMandatory': mandatory,
                 });
               },
-              child: const Text('Add'),
+              child: Text(tr('Add')),
             ),
           ],
         ),
@@ -698,16 +699,16 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return AlertDialog(
-      title: Text('Review at ${widget.request.currentStageName}'),
+      title: Text(tr('Review at {0}', [widget.request.currentStageName])),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'Approved', label: Text('Approve'), icon: Icon(Icons.check)),
-                ButtonSegment(value: 'ChangesRequested', label: Text('Request changes')),
-                ButtonSegment(value: 'Rejected', label: Text('Reject')),
+              segments: [
+                ButtonSegment(value: 'Approved', label: Text(tr('Approve')), icon: Icon(Icons.check)),
+                ButtonSegment(value: 'ChangesRequested', label: Text(tr('Request changes'))),
+                ButtonSegment(value: 'Rejected', label: Text(tr('Reject'))),
               ],
               selected: {_decision},
               onSelectionChanged: (s) => setState(() => _decision = s.first),
@@ -717,44 +718,48 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
               controller: _comments,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: _decision == 'Approved' ? 'Comments (optional)' : 'Comments for the requester',
+                labelText: _decision == 'Approved' ? tr('Comments (optional)') : tr('Comments for the requester'),
                 alignLabelWithHint: true,
               ),
             ),
             if (_isTraining && _decision == 'Approved') ...[
               const Gap(18),
-              Text('Training requirements', style: t.titleSmall),
+              Text(tr('Training requirements'), style: t.titleSmall),
               const SizedBox(height: 4),
-              Text('What a new hire must complete. These replace any requirements already on the request.', style: t.bodySmall),
+              Text(tr('What a new hire must complete. These replace any requirements already on the request.'), style: t.bodySmall),
               const SizedBox(height: 8),
-              for (final (i, tr) in _training.indexed)
+              for (final (i, req) in _training.indexed)
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text(tr['title'] as String),
-                  subtitle: Text('${Fmt.enumLabel(tr['type'] as String)}${tr['durationHours'] != null ? ', ${tr['durationHours']} hours' : ''}${tr['isMandatory'] == true ? ', mandatory' : ', optional'}'),
+                  title: Text(req['title'] as String),
+                  subtitle: Text([
+                    Fmt.enumLabel(req['type'] as String),
+                    if (req['durationHours'] != null) tr('{0} hours', [req['durationHours']]),
+                    req['isMandatory'] == true ? tr('mandatory') : tr('optional'),
+                  ].join(tr(', '))),
                   trailing: IconButton(
-                    tooltip: 'Remove',
+                    tooltip: tr('Remove'),
                     icon: const Icon(Icons.close, size: 18),
                     onPressed: () => setState(() => _training = [..._training]..removeAt(i)),
                   ),
                 ),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(onPressed: _addTraining, icon: const Icon(Icons.add, size: 18), label: const Text('Add requirement')),
+                child: TextButton.icon(onPressed: _addTraining, icon: const Icon(Icons.add, size: 18), label: Text(tr('Add requirement'))),
               ),
             ],
           ]),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
         BusyButton(
-          label: switch (_decision) { 'Approved' => 'Approve', 'Rejected' => 'Reject', _ => 'Request changes' },
+          label: switch (_decision) { 'Approved' => tr('Approve'), 'Rejected' => tr('Reject'), _ => tr('Request changes') },
           destructive: _decision == 'Rejected',
           onPressed: () async {
             if (_decision != 'Approved' && _comments.text.trim().isEmpty) {
-              showToast(context, 'Add a comment so the requester knows what to change.', error: true);
+              showToast(context, tr('Add a comment so the requester knows what to change.'), error: true);
               return;
             }
             final res = await runAction(
@@ -764,7 +769,7 @@ class _ReviewDialogState extends ConsumerState<ReviewDialog> {
                 'comments': emptyToNull(_comments.text),
                 if (_isTraining && _decision == 'Approved') 'trainingRequirements': _training,
               }),
-              success: 'Review recorded',
+              success: tr('Review recorded'),
             );
             if (res != null && context.mounted) Navigator.pop(context, true);
           },

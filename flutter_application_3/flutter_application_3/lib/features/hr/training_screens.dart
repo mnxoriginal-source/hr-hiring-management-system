@@ -1,3 +1,4 @@
+import '../../core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -40,25 +41,25 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
     final user = ref.watch(sessionProvider).user!;
     return PageBody(children: [
       PageHeader(
-        title: 'Training',
-        subtitle: 'Plans for new hires, built from the training each hiring request requires.',
+        title: tr('Training'),
+        subtitle: tr('Plans for new hires, built from the training each hiring request requires.'),
         actions: [
           if (user.isHr && _tab == 0)
-            FilledButton.icon(onPressed: () => context.go('/hr/training/plans/new'), icon: const Icon(Icons.add, size: 18), label: const Text('New plan')),
+            FilledButton.icon(onPressed: () => context.go('/hr/training/plans/new'), icon: const Icon(Icons.add, size: 18), label: Text(tr('New plan'))),
           if (user.isHr && _tab == 1)
             FilledButton.icon(
               onPressed: () async {
                 if (await ProgramDialog.show(context) == true) ref.invalidate(trainingProgramsProvider);
               },
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('New program'),
+              label: Text(tr('New program')),
             ),
         ],
       ),
       Align(
         alignment: Alignment.centerLeft,
         child: SegmentedButton<int>(
-          segments: const [ButtonSegment(value: 0, label: Text('Plans')), ButtonSegment(value: 1, label: Text('Program catalog'))],
+          segments: [ButtonSegment(value: 0, label: Text(tr('Plans'))), ButtonSegment(value: 1, label: Text(tr('Program catalog')))],
           selected: {_tab},
           onSelectionChanged: (s) => setState(() => _tab = s.first),
         ),
@@ -76,7 +77,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
         SizedBox(
           width: 260,
           child: TextField(
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Plan or trainee'),
+            decoration: InputDecoration(prefixIcon: Icon(Icons.search), hintText: tr('Plan or trainee')),
             onSubmitted: (v) => setState(() {
               _search = v.trim();
               _page = 1;
@@ -86,11 +87,11 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
         SizedBox(
           width: 200,
           child: EnumDropdown(
-            label: 'Status',
+            label: tr('Status'),
             values: Enums.trainingPlanStatus,
             value: _status,
             allowEmpty: true,
-            emptyLabel: 'All statuses',
+            emptyLabel: tr('All statuses'),
             onChanged: (v) => setState(() {
               _status = v;
               _page = 1;
@@ -103,7 +104,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
         value: ref.watch(trainingPlansProvider(filter)),
         onRetry: () => ref.invalidate(trainingPlansProvider(filter)),
         builder: (p) => p.items.isEmpty
-            ? const EmptyState(icon: Icons.school_outlined, title: 'No training plans', message: 'Create one for a new hire from their application, or start a blank plan.')
+            ? EmptyState(icon: Icons.school_outlined, title: tr('No training plans'), message: tr('Create one for a new hire from their application, or start a blank plan.'))
             : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Card(
                   child: Column(children: [
@@ -115,7 +116,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${plan.traineeName}${plan.trainerName != null ? ', trainer ${plan.trainerName}' : ''}'),
+                            Text(plan.trainerName != null ? tr('{0}, trainer {1}', [plan.traineeName, plan.trainerName]) : plan.traineeName),
                             const SizedBox(height: 6),
                             Row(children: [
                               Expanded(
@@ -125,7 +126,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Text('${plan.progressPercent}%', style: t.labelMedium),
+                              Text(tr('{0}%', [plan.progressPercent]), style: t.labelMedium),
                             ]),
                           ]),
                         ),
@@ -147,7 +148,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
       value: ref.watch(trainingProgramsProvider(true)),
       onRetry: () => ref.invalidate(trainingProgramsProvider(true)),
       builder: (list) => list.isEmpty
-          ? const EmptyState(icon: Icons.menu_book_outlined, title: 'The catalog is empty', message: 'Add the courses and certifications new hires usually take.')
+          ? EmptyState(icon: Icons.menu_book_outlined, title: tr('The catalog is empty'), message: tr('Add the courses and certifications new hires usually take.'))
           : Card(
               child: Column(children: [
                 for (final (i, p) in list.indexed) ...[
@@ -161,7 +162,7 @@ class _TrainingScreenState extends ConsumerState<TrainingScreen> {
                       if (p.durationHours != null) '${p.durationHours} hours',
                       if (p.isCertification) 'certification',
                     ].join(', ')),
-                    trailing: p.isActive ? null : const StatusChip('Inactive', label: 'Inactive'),
+                    trailing: p.isActive ? null : StatusChip('Inactive', label: tr('Inactive')),
                     onTap: user.isHr
                         ? () async {
                             if (await ProgramDialog.show(context, program: p) == true) ref.invalidate(trainingProgramsProvider);
@@ -202,31 +203,31 @@ class _ProgramDialogState extends ConsumerState<ProgramDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(widget.program == null ? 'New training program' : 'Edit training program'),
+        title: Text(widget.program == null ? tr('New training program') : tr('Edit training program')),
         content: SizedBox(
           width: 460,
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: _title, decoration: const InputDecoration(labelText: 'Title')),
+              TextField(controller: _title, decoration: InputDecoration(labelText: tr('Title'))),
               const Gap(),
               FieldRow([
-                TextField(controller: _provider, decoration: const InputDecoration(labelText: 'Provider')),
-                TextField(controller: _hours, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Hours')),
+                TextField(controller: _provider, decoration: InputDecoration(labelText: tr('Provider'))),
+                TextField(controller: _hours, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Hours'))),
               ]),
               const Gap(),
-              TextField(controller: _description, maxLines: 3, decoration: const InputDecoration(labelText: 'Description')),
-              SwitchListTile(contentPadding: EdgeInsets.zero, value: _cert, title: const Text('Leads to a certification'), onChanged: (v) => setState(() => _cert = v)),
-              SwitchListTile(contentPadding: EdgeInsets.zero, value: _active, title: const Text('Available for new plans'), onChanged: (v) => setState(() => _active = v)),
+              TextField(controller: _description, maxLines: 3, decoration: InputDecoration(labelText: tr('Description'))),
+              SwitchListTile(contentPadding: EdgeInsets.zero, value: _cert, title: Text(tr('Leads to a certification')), onChanged: (v) => setState(() => _cert = v)),
+              SwitchListTile(contentPadding: EdgeInsets.zero, value: _active, title: Text(tr('Available for new plans')), onChanged: (v) => setState(() => _active = v)),
             ]),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Cancel'))),
           BusyButton(
-            label: 'Save',
+            label: tr('Save'),
             onPressed: () async {
               if (_title.text.trim().length < 2) {
-                showToast(context, 'Enter a title.', error: true);
+                showToast(context, tr('Enter a title.'), error: true);
                 return;
               }
               final body = {
@@ -241,7 +242,7 @@ class _ProgramDialogState extends ConsumerState<ProgramDialog> {
               final r = await runAction(
                 context,
                 () => widget.program == null ? api.post('/api/training/programs', body) : api.put('/api/training/programs/${widget.program!.id}', body),
-                success: 'Program saved',
+                success: tr('Program saved'),
               );
               if (r != null && context.mounted) Navigator.pop(context, true);
             },
@@ -303,7 +304,7 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
         // Start from the hire: their name, and the training the approved request asked for.
         final a = ApplicationDetail(await api.getMap('/api/applications/${widget.applicationId}'));
         _c['traineeName']!.text = a.candidate.fullName;
-        _c['title']!.text = 'Onboarding for ${a.candidate.fullName}';
+        _c['title']!.text = tr('Onboarding for {0}', [a.candidate.fullName]);
         final job = Job(await api.getMap('/api/jobs/${a.jobId}'));
         _hiringRequestId = job.hiringRequestId;
         _context = '${a.jobTitle}, ${a.departmentName}';
@@ -330,7 +331,7 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
     setState(() => _error = null);
     if (!_form.currentState!.validate()) return;
     if (_end != null && _start != null && _end!.isBefore(_start!)) {
-      showToast(context, 'The end date must be after the start date.', error: true);
+      showToast(context, tr('The end date must be after the start date.'), error: true);
       return;
     }
     final api = ref.read(apiClientProvider);
@@ -353,7 +354,7 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
       final id = (saved['id'] as num).toInt();
       ref.invalidate(trainingPlanProvider(id));
       if (!mounted) return;
-      showToast(context, 'Training plan saved');
+      showToast(context, tr('Training plan saved'));
       context.go('/hr/training/plans/$id');
     } on ApiException catch (e) {
       setState(() => _error = e);
@@ -366,7 +367,7 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
         controller: _c[key],
         maxLines: maxLines,
         minLines: maxLines > 1 ? 2 : 1,
-        decoration: InputDecoration(labelText: label, alignLabelWithHint: maxLines > 1),
+        decoration: InputDecoration(labelText: tr(label), alignLabelWithHint: maxLines > 1),
         validator: (v) => (required ? requiredValidator(v) : null) ?? _error?.fieldError(key),
       );
 
@@ -377,12 +378,12 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
     final picked = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (d) => AlertDialog(
-        title: const Text('Add training item'),
+        title: Text(tr('Add training item')),
         content: SizedBox(
           width: 460,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (programs.isNotEmpty) ...[
-              Text('From the catalog', style: Theme.of(d).textTheme.titleSmall),
+              Text(tr('From the catalog'), style: Theme.of(d).textTheme.titleSmall),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 240),
                 child: ListView(shrinkWrap: true, children: [
@@ -397,16 +398,16 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
               ),
               const Divider(),
             ],
-            TextField(controller: free, decoration: const InputDecoration(labelText: 'Or describe a task', hintText: 'For example, shadow a senior engineer for a week')),
+            TextField(controller: free, decoration: InputDecoration(labelText: tr('Or describe a task'), hintText: tr('For example, shadow a senior engineer for a week'))),
           ]),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(tr('Cancel'))),
           FilledButton(
             onPressed: () {
               if (free.text.trim().isNotEmpty) Navigator.pop(d, {'trainingProgramId': null, 'title': free.text.trim()});
             },
-            child: const Text('Add task'),
+            child: Text(tr('Add task')),
           ),
         ],
       ),
@@ -419,20 +420,20 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
     if (_loadError != null) return ErrorState(error: _loadError!);
     if (!_loaded) return const LoadingState();
     return PageBody(maxWidth: 820, children: [
-      PageHeader(title: widget.id == null ? 'New training plan' : 'Edit training plan', subtitle: _context),
+      PageHeader(title: widget.id == null ? tr('New training plan') : tr('Edit training plan'), subtitle: _context),
       Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionCard(
-            title: 'Plan',
+            title: tr('Plan'),
             child: Column(children: [
-              _text('title', 'Title', required: true),
+              _text('title', tr('Title'), required: true),
               const Gap(),
               FieldRow([_text('traineeName', 'Trainee', required: _applicationId == null), _text('trainerName', 'Trainer or mentor')]),
               const Gap(),
               FieldRow([
-                DateField(label: 'Start', value: _start, onChanged: (d) => setState(() => _start = d)),
-                DateField(label: 'End', value: _end, onChanged: (d) => setState(() => _end = d)),
+                DateField(label: tr('Start'), value: _start, onChanged: (d) => setState(() => _start = d)),
+                DateField(label: tr('End'), value: _end, onChanged: (d) => setState(() => _end = d)),
               ]),
               const Gap(),
               _text('objectives', 'Objectives', maxLines: 3),
@@ -444,10 +445,10 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Items',
-            trailing: TextButton.icon(onPressed: _addItem, icon: const Icon(Icons.add, size: 18), label: const Text('Add item')),
+            title: tr('Items'),
+            trailing: TextButton.icon(onPressed: _addItem, icon: const Icon(Icons.add, size: 18), label: Text(tr('Add item'))),
             child: _items.isEmpty
-                ? Text('No items yet. Progress is measured by completed items.', style: Theme.of(context).textTheme.bodySmall)
+                ? Text(tr('No items yet. Progress is measured by completed items.'), style: Theme.of(context).textTheme.bodySmall)
                 : ReorderableListView(
                     shrinkWrap: true,
                     buildDefaultDragHandles: true,
@@ -463,9 +464,9 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
                           contentPadding: EdgeInsets.zero,
                           leading: Icon(it['trainingProgramId'] != null ? Icons.menu_book_outlined : Icons.task_alt_outlined),
                           title: Text(it['title'] as String? ?? ''),
-                          subtitle: Text(it['trainingProgramId'] != null ? 'From the catalog' : 'Task'),
+                          subtitle: Text(it['trainingProgramId'] != null ? tr('From the catalog') : tr('Task')),
                           trailing: IconButton(
-                            tooltip: 'Remove',
+                            tooltip: tr('Remove'),
                             icon: const Icon(Icons.close, size: 18),
                             onPressed: () => setState(() => _items = [..._items]..removeAt(i)),
                           ),
@@ -475,8 +476,8 @@ class _TrainingPlanFormScreenState extends ConsumerState<TrainingPlanFormScreen>
           ),
           const SizedBox(height: 20),
           Wrap(alignment: WrapAlignment.end, spacing: 10, children: [
-            TextButton(onPressed: () => context.pop(), child: const Text('Cancel')),
-            BusyButton(label: 'Save plan', onPressed: _save),
+            TextButton(onPressed: () => context.pop(), child: Text(tr('Cancel'))),
+            BusyButton(label: tr('Save plan'), onPressed: _save),
           ]),
         ]),
       ),
@@ -501,7 +502,7 @@ class TrainingPlanDetailScreen extends ConsumerWidget {
     }
 
     Future<void> setStatus(String s) async {
-      if (await runAction(context, () => api.post('/api/training/plans/$id/status', {'status': s}), success: 'Plan is now ${Fmt.enumLabel(s).toLowerCase()}') != null) {
+      if (await runAction(context, () => api.post('/api/training/plans/$id/status', {'status': s}), success: tr('Plan is now {0}', [Fmt.enumLabel(s).toLowerCase()])) != null) {
         refresh();
       }
     }
@@ -514,21 +515,21 @@ class TrainingPlanDetailScreen extends ConsumerWidget {
         return PageBody(maxWidth: 900, onRefresh: () async => refresh(), children: [
           PageHeader(
             title: p.title,
-            subtitle: 'For ${p.traineeName}${p.hiringRequestTitle != null ? ', from the request "${p.hiringRequestTitle}"' : ''}',
+            subtitle: p.hiringRequestTitle != null ? tr('For {0}, from the request "{1}"', [p.traineeName, p.hiringRequestTitle]) : tr('For {0}', [p.traineeName]),
             actions: [
               StatusChip(p.status),
               if (user.isHr && open)
-                OutlinedButton.icon(onPressed: () => context.go('/hr/training/plans/$id/edit'), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),
-              if (user.isHr && p.status == 'Planned') BusyButton(label: 'Start plan', onPressed: () => setStatus('InProgress')),
-              if (user.isHr && p.status == 'InProgress') BusyButton(label: 'Mark completed', onPressed: () => setStatus('Completed')),
+                OutlinedButton.icon(onPressed: () => context.go('/hr/training/plans/$id/edit'), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(tr('Edit'))),
+              if (user.isHr && p.status == 'Planned') BusyButton(label: tr('Start plan'), onPressed: () => setStatus('InProgress')),
+              if (user.isHr && p.status == 'InProgress') BusyButton(label: tr('Mark completed'), onPressed: () => setStatus('Completed')),
               if (user.isHr && open)
                 TextButton(
                   onPressed: () async {
-                    if (await confirmAction(context, title: 'Cancel this plan?', message: 'Progress so far is kept for reference.', confirmLabel: 'Cancel plan', destructive: true)) {
+                    if (await confirmAction(context, title: tr('Cancel this plan?'), message: tr('Progress so far is kept for reference.'), confirmLabel: tr('Cancel plan'), destructive: true)) {
                       await setStatus('Cancelled');
                     }
                   },
-                  child: const Text('Cancel plan'),
+                  child: Text(tr('Cancel plan')),
                 ),
             ],
           ),
@@ -542,26 +543,26 @@ class TrainingPlanDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 14),
-                Text('${p.progressPercent}% complete', style: t.titleSmall),
+                Text(tr('{0}% complete', [p.progressPercent]), style: t.titleSmall),
               ]),
               const SizedBox(height: 14),
-              InfoRow('Trainer', p.trainerName ?? ''),
-              InfoRow('Dates', '${Fmt.date(p.startDate)} to ${Fmt.date(p.endDate)}'),
-              if (p.objectives != null) InfoRow('Objectives', p.objectives!),
-              if (p.description != null) InfoRow('Description', p.description!),
-              if (p.notes != null) InfoRow('Notes', p.notes!),
+              InfoRow(tr('Trainer'), p.trainerName ?? ''),
+              InfoRow(tr('Dates'), tr('{0} to {1}', [Fmt.date(p.startDate), Fmt.date(p.endDate)])),
+              if (p.objectives != null) InfoRow(tr('Objectives'), p.objectives!),
+              if (p.description != null) InfoRow(tr('Description'), p.description!),
+              if (p.notes != null) InfoRow(tr('Notes'), p.notes!),
               if (p.applicationId != null)
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: TextButton(onPressed: () => context.go('/hr/applications/${p.applicationId}'), child: const Text('Open the hire\'s application')),
+                  child: TextButton(onPressed: () => context.go('/hr/applications/${p.applicationId}'), child: Text(tr('Open the hire\'s application'))),
                 ),
             ]),
           ),
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Items',
+            title: tr('Items'),
             child: p.items.isEmpty
-                ? Text('This plan has no items.', style: t.bodySmall)
+                ? Text(tr('This plan has no items.'), style: t.bodySmall)
                 : Column(children: [
                     for (final it in p.items)
                       CheckboxListTile(
@@ -571,7 +572,7 @@ class TrainingPlanDetailScreen extends ConsumerWidget {
                         subtitle: Text([
                           if (it.programTitle != null && it.programTitle != it.title) it.programTitle!,
                           if (it.completedAt != null) 'Completed ${Fmt.date(it.completedAt)}',
-                          if (it.certificateReference != null) 'Certificate ${it.certificateReference}',
+                          if (it.certificateReference != null) tr('Certificate {0}', [it.certificateReference]),
                         ].join(', ')),
                         onChanged: !user.isHr || p.status == 'Cancelled' || p.status == 'Completed'
                             ? null
@@ -601,9 +602,9 @@ Future<String?> _certPrompt(BuildContext context) {
   return showDialog<String>(
     context: context,
     builder: (d) => AlertDialog(
-      title: const Text('Mark as completed'),
-      content: SizedBox(width: 400, child: TextField(controller: c, decoration: const InputDecoration(labelText: 'Certificate reference (optional)'))),
-      actions: [FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('Done'))],
+      title: Text(tr('Mark as completed')),
+      content: SizedBox(width: 400, child: TextField(controller: c, decoration: InputDecoration(labelText: tr('Certificate reference (optional)')))),
+      actions: [FilledButton(onPressed: () => Navigator.pop(d, c.text), child: Text(tr('Done')))],
     ),
   );
 }
