@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR Hiring Management System — Brand Identity v1</title>
+<style>
+  :root{
+    --navy:#0A1F44; --navy-2:#12306B; --blue:#1E6BFF; --blue-light:#4D8DFF;
+    --teal:#14C8A8; --teal-light:#2DD4BF;
+    --ink:#0F172A; --slate:#64748B; --slate-2:#94A3B8; --line:#E2E8F0; --mist:#F4F7FB; --white:#FFFFFF;
+    --ok:#16A34A; --warn:#F59E0B; --err:#DC2626;
+    --font-head:'Plus Jakarta Sans','Inter','Segoe UI',system-ui,sans-serif;
+    --font-body:'Inter','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--mist);color:var(--ink);font-family:var(--font-body);line-height:1.5}
+  .wrap{max-width:1120px;margin:0 auto;padding:48px 28px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:40px}
+  h1{font-family:var(--font-head);font-size:30px;margin:0;letter-spacing:-.5px;color:var(--navy)}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);font-weight:700;margin-bottom:6px}
+  .muted{color:var(--slate)}
+  section{margin-top:44px}
+  h2{font-family:var(--font-head);font-size:20px;color:var(--navy);margin:0 0 4px}
+  h2 + p{margin:0 0 18px;color:var(--slate);font-size:14px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:28px;position:relative}
+  .card.dark{background:var(--navy);border-color:var(--navy)}
+  .label{position:absolute;top:12px;left:16px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate-2);font-weight:600}
+  .stage{display:flex;align-items:center;justify-content:center;min-height:170px}
+  /* reusable mark */
+  .mark{--c1:var(--navy);--c2:var(--blue);--c3:var(--teal)}
+  .mark.on-dark{--c1:#FFFFFF;--c2:var(--blue-light);--c3:var(--teal-light)}
+  .wordmark{display:flex;align-items:center;gap:14px}
+  .wm-text .l1{font-family:var(--font-head);font-weight:800;font-size:30px;letter-spacing:-.5px;line-height:1;color:var(--navy)}
+  .wm-text .l1 b{color:var(--blue);font-weight:800}
+  .wm-text .l2{font-size:11.5px;font-weight:600;letter-spacing:.3em;color:var(--slate);margin-top:7px}
+  .on-dark .wm-text .l1{color:#fff} .on-dark .wm-text .l1 b{color:var(--blue-light)} .on-dark .wm-text .l2{color:var(--slate-2)}
+  .concept{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center}
+  @media (max-width:860px){.concept{grid-template-columns:1fr}}
+  .concept ul{margin:8px 0 0;padding-left:18px;color:var(--ink);font-size:14.5px}
+  .concept li{margin:6px 0}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  /* app icons */
+  .icons{display:flex;align-items:flex-end;gap:28px;flex-wrap:wrap;justify-content:center}
+  .icons figure{margin:0;text-align:center;font-size:12px;color:var(--slate)}
+  .icons figure svg{display:block;margin:0 auto 8px;filter:drop-shadow(0 8px 18px rgba(10,31,68,.25))}
+  /* palette */
+  .sw{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+  .sw .chip{height:92px}
+  .sw .meta{padding:12px 14px;font-size:13px}
+  .sw .meta strong{display:block;font-family:var(--font-head);font-size:14px;color:var(--navy)}
+  .sw code{font-family:ui-monospace,Consolas,monospace;color:var(--slate)}
+  .mini{display:flex;gap:10px;flex-wrap:wrap}
+  .mini .s{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+  .mini .s i{width:18px;height:18px;border-radius:6px;display:inline-block}
+  /* type */
+  .type-row{display:grid;grid-template-columns:160px 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+  .type-row:first-of-type{border-top:0}
+  .type-row .k{font-size:12px;color:var(--slate)}
+  /* login mock */
+  .device{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(10,31,68,.25)}
+  .browserbar{height:34px;background:#EEF2F7;display:flex;align-items:center;gap:6px;padding:0 14px}
+  .browserbar span{width:10px;height:10px;border-radius:50%;background:#CBD5E1}
+  .login{display:grid;grid-template-columns:1.05fr 1fr;min-height:520px}
+  @media (max-width:860px){.login{grid-template-columns:1fr}}
+  .login .brand{background:linear-gradient(160deg,var(--navy-2) 0%,var(--navy) 70%);color:#fff;padding:44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+  .login .brand .bridge{position:absolute;right:-60px;bottom:-40px;opacity:.08}
+  .login .brand h3{font-family:var(--font-head);font-size:30px;line-height:1.2;margin:0 0 12px;letter-spacing:-.5px;max-width:380px}
+  .login .brand p{color:#B6C3DA;margin:0;max-width:360px;font-size:15px}
+  .stats{display:flex;gap:26px;font-size:13px;color:#B6C3DA}
+  .stats strong{display:block;color:#fff;font-family:var(--font-head);font-size:20px}
+  .login .form{padding:56px 52px;display:flex;flex-direction:column;justify-content:center}
+  .login .form h4{font-family:var(--font-head);font-size:24px;margin:0;color:var(--navy)}
+  .login .form .sub{color:var(--slate);font-size:14px;margin:6px 0 26px}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .input{height:46px;border:1px solid #CBD5E1;border-radius:10px;display:flex;align-items:center;padding:0 14px;color:var(--slate-2);font-size:14px;background:#fff}
+  .input.focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(30,107,255,.14);color:var(--ink)}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 22px}
+  .row a{color:var(--blue);text-decoration:none;font-weight:600}
+  .chk{display:flex;align-items:center;gap:8px;color:var(--slate)} .chk i{width:16px;height:16px;border:1.5px solid #94A3B8;border-radius:4px;display:inline-block}
+  .btn{height:48px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:.2px}
+  .note{margin-top:20px;font-size:13px;color:var(--slate);text-align:center}
+  .note a{color:var(--blue);font-weight:600;text-decoration:none}
+  .hint{margin-top:22px;display:flex;gap:10px;align-items:flex-start;background:#F1F6FF;border:1px solid #D6E4FF;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#334155}
+  /* mobile */
+  .phone{width:270px;border-radius:34px;background:#0B1220;padding:10px;box-shadow:0 30px 60px -20px rgba(10,31,68,.35)}
+  .phone .screen{border-radius:26px;overflow:hidden;background:#fff;height:540px;display:flex;flex-direction:column}
+  .phone .hero{background:linear-gradient(160deg,var(--navy-2),var(--navy));padding:42px 22px 26px;color:#fff}
+  .phone .body{padding:22px}
+  .phone .input{height:42px;font-size:13px}
+  .phone .btn{height:44px;font-size:14px}
+  .side{display:flex;gap:28px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .rule{font-size:13.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .rule h5{margin:0 0 6px;font-family:var(--font-head);font-size:14px;color:var(--navy)}
+  .rule ul{margin:0;padding-left:18px;color:var(--slate)}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--slate)}
+</style>
+</head>
+<body>
+
+<!-- Master symbol: one geometry, colors driven by --c1 (organization), --c2 (candidate), --c3 (connection) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 48 48">
+    <polygon points="15,33.8 33,21.2 33,29.2 15,41.8" style="fill:var(--c3)"/>
+    <circle cx="14" cy="9" r="5" style="fill:var(--c1)"/>
+    <rect x="9" y="17" width="10" height="27" rx="5" style="fill:var(--c1)"/>
+    <circle cx="34" cy="9" r="5" style="fill:var(--c2)"/>
+    <rect x="29" y="17" width="10" height="27" rx="5" style="fill:var(--c2)"/>
+  </symbol>
+  <linearGradient id="appbg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#12306B"/><stop offset="1" stop-color="#0A1F44"/>
+  </linearGradient>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Phase 0 · Brand identity proposal · v1</div>
+      <h1>HR Hiring Management System</h1>
+      <div class="muted">Concept: <strong>“The Connection H”</strong>. Awaiting your approval.</div>
+    </div>
+    <div class="mark wordmark" style="transform:scale(.8);transform-origin:right bottom">
+      <svg width="48" height="48"><use href="#mark"/></svg>
+    </div>
+  </header>
+
+  <!-- 1. Primary logo -->
+  <section>
+    <h2>1 · Primary horizontal logo</h2>
+    <p>Symbol + two-line wordmark. Use this lockup for the app header, the login screen, documents, and exported reports.</p>
+    <div class="card"><span class="label">Primary · light background</span>
+      <div class="stage" style="min-height:220px">
+        <div class="mark wordmark">
+          <svg width="76" height="76"><use href="#mark"/></svg>
+          <div class="wm-text"><div class="l1" style="font-size:40px">HR <b>HIRING</b></div><div class="l2" style="font-size:14px">MANAGEMENT SYSTEM</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concept -->
+  <section>
+    <h2>The idea behind the symbol</h2>
+    <p>The mark is simple geometry, so it stays legible from 16 px favicons up to large banners.</p>
+    <div class="card concept">
+      <div class="stage mark" style="min-height:200px"><svg width="190" height="190"><use href="#mark"/></svg></div>
+      <div>
+        <ul>
+          <li><span class="dot" style="background:var(--navy)"></span><strong>Left figure (Deep Navy): the organization.</strong> Stable, established, trustworthy.</li>
+          <li><span class="dot" style="background:var(--blue)"></span><strong>Right figure (Electric Blue): the candidate.</strong> Talent, energy, technology.</li>
+          <li><span class="dot" style="background:var(--teal)"></span><strong>Rising bridge (Talent Teal): the hire.</strong> It links company and candidate and climbs upward for career growth.</li>
+          <li><strong>Together they form an “H”</strong> for <em>HR</em> and <em>Hiring</em>, which makes the mark easy to remember without spelling the name out.</li>
+          <li>It uses no stock imagery or clichés (magnifying glass, handshake, briefcase) and is not based on any existing brand.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 + 3 + 4 -->
+  <section>
+    <h2>2–4 · Icon-only, light and dark versions</h2>
+    <p>The same geometry in every version. On dark backgrounds the organization figure turns white and the blue and teal get lighter to keep contrast.</p>
+    <div class="grid g2">
+      <div class="card"><span class="label">Light version</span>
+        <div class="stage"><div class="mark wordmark">
+          <svg width="56" height="56"><use href="#mark"/></svg>
+          <div class="wm-text"><div class="l1">HR <b>HIRING</b></div><div class="l2">MANAGEMENT SYSTEM</div></div>
+        </div></div>
+      </div>
+      <div class="card dark"><span class="label">Dark version</span>
+        <div class="stage"><div class="mark on-dark wordmark">
+          <svg width="56" height="56"><use href="#mark"/></svg>
+          <div class="wm-text"><div class="l1">HR <b>HIRING</b></div><div class="l2">MANAGEMENT SYSTEM</div></div>
+        </div></div>
+      </div>
+      <div class="card"><span class="label">Icon only · light</span>
+        <div class="stage mark" style="gap:28px;align-items:flex-end">
+          <svg width="96" height="96"><use href="#mark"/></svg>
+          <svg width="48" height="48"><use href="#mark"/></svg>
+          <svg width="24" height="24"><use href="#mark"/></svg>
+          <svg width="16" height="16"><use href="#mark"/></svg>
+        </div>
+      </div>
+      <div class="card dark"><span class="label">Icon only · dark</span>
+        <div class="stage mark on-dark" style="gap:28px;align-items:flex-end">
+          <svg width="96" height="96"><use href="#mark"/></svg>
+          <svg width="48" height="48"><use href="#mark"/></svg>
+          <svg width="24" height="24"><use href="#mark"/></svg>
+          <svg width="16" height="16"><use href="#mark"/></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. App icon -->
+  <section>
+    <h2>5 · Application icon</h2>
+    <p>For Android, iOS, Windows and web (PWA or favicon). Navy tile with the dark-version symbol, shown here at launcher sizes.</p>
+    <div class="card"><div class="stage icons" style="min-height:220px">
+      <figure><svg width="140" height="140" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="url(#appbg)"/><g class="mark on-dark" transform="translate(7.2 7.2) scale(.7)"><use href="#mark" width="48" height="48"/></g></svg>Store / 1024</figure>
+      <figure><svg width="88" height="88" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="url(#appbg)"/><g class="mark on-dark" transform="translate(7.2 7.2) scale(.7)"><use href="#mark" width="48" height="48"/></g></svg>Launcher</figure>
+      <figure><svg width="88" height="88" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="url(#appbg)"/><g class="mark on-dark" transform="translate(9.6 9.6) scale(.6)"><use href="#mark" width="48" height="48"/></g></svg>Android round</figure>
+      <figure><svg width="88" height="88" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#FFFFFF" stroke="#E2E8F0"/><g class="mark" transform="translate(7.2 7.2) scale(.7)"><use href="#mark" width="48" height="48"/></g></svg>Light tile</figure>
+      <figure><svg width="44" height="44" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="url(#appbg)"/><g class="mark on-dark" transform="translate(7.2 7.2) scale(.7)"><use href="#mark" width="48" height="48"/></g></svg>Small</figure>
+      <figure><svg width="24" height="24" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="url(#appbg)"/><g class="mark on-dark" transform="translate(7.2 7.2) scale(.7)"><use href="#mark" width="48" height="48"/></g></svg>Favicon</figure>
+    </div></div>
+  </section>
+
+  <!-- 6. Palette -->
+  <section>
+    <h2>6 · Brand color palette</h2>
+    <p>The Navy / Electric Blue direction you suggested, plus one accent: <strong>Talent Teal</strong>, for growth and positive outcomes. It keeps the identity from reading as a generic blue SaaS brand.</p>
+    <div class="grid g4">
+      <div class="sw"><div class="chip" style="background:#0A1F44"></div><div class="meta"><strong>Deep Navy</strong><code>#0A1F44</code><br>Primary brand, sidebars, headings</div></div>
+      <div class="sw"><div class="chip" style="background:#1E6BFF"></div><div class="meta"><strong>Electric Blue</strong><code>#1E6BFF</code><br>Primary actions, links, focus</div></div>
+      <div class="sw"><div class="chip" style="background:#14C8A8"></div><div class="meta"><strong>Talent Teal</strong><code>#14C8A8</code><br>Accent, highlights, growth</div></div>
+      <div class="sw"><div class="chip" style="background:#12306B"></div><div class="meta"><strong>Navy Light</strong><code>#12306B</code><br>Gradients, hover on navy</div></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid g4">
+      <div class="sw"><div class="chip" style="background:#0F172A"></div><div class="meta"><strong>Ink</strong><code>#0F172A</code><br>Body text</div></div>
+      <div class="sw"><div class="chip" style="background:#64748B"></div><div class="meta"><strong>Slate</strong><code>#64748B</code><br>Secondary text, icons</div></div>
+      <div class="sw"><div class="chip" style="background:#E2E8F0"></div><div class="meta"><strong>Cloud</strong><code>#E2E8F0</code><br>Borders, dividers</div></div>
+      <div class="sw"><div class="chip" style="background:#F4F7FB;border-bottom:1px solid #E2E8F0"></div><div class="meta"><strong>Mist</strong><code>#F4F7FB</code><br>App background</div></div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="mini">
+      <div class="s"><i style="background:#4D8DFF"></i>Blue on dark <code>#4D8DFF</code></div>
+      <div class="s"><i style="background:#2DD4BF"></i>Teal on dark <code>#2DD4BF</code></div>
+      <div class="s"><i style="background:#16A34A"></i>Success / Hired <code>#16A34A</code></div>
+      <div class="s"><i style="background:#F59E0B"></i>Warning / Pending <code>#F59E0B</code></div>
+      <div class="s"><i style="background:#DC2626"></i>Error / Rejected <code>#DC2626</code></div>
+      <div class="s"><i style="background:#7C3AED"></i>Interview stage <code>#7C3AED</code></div>
+    </div>
+  </section>
+
+  <!-- 7. Typography -->
+  <section>
+    <h2>7 · Typography</h2>
+    <p>Two free, open-licensed (OFL) Google Fonts, both available in Flutter through <code>google_fonts</code> or bundled assets. Both support Latin; Arabic support can be added with <em>IBM Plex Sans Arabic</em> if needed.</p>
+    <div class="card">
+      <div class="type-row"><div class="k">Headings & wordmark<br><strong>Plus Jakarta Sans</strong><br>700–800</div><div style="font-family:var(--font-head);font-weight:800;font-size:34px;letter-spacing:-.6px;color:var(--navy)">Hire the right people, faster.</div></div>
+      <div class="type-row"><div class="k">Section title<br>Plus Jakarta Sans 700 · 20</div><div style="font-family:var(--font-head);font-weight:700;font-size:20px;color:var(--navy)">Recruitment pipeline · Senior Backend Engineer</div></div>
+      <div class="type-row"><div class="k">UI & body<br><strong>Inter</strong><br>400 / 500 / 600</div><div style="font-size:15px">Applications are screened against the job requirements, and every score explains which skills matched and what is missing. HR always reviews the result.</div></div>
+      <div class="type-row"><div class="k">Labels / overline<br>Inter 600 · tracked</div><div style="font-size:12px;letter-spacing:.16em;font-weight:600;color:var(--slate)">PENDING APPROVAL · OD REVIEW</div></div>
+      <div class="type-row"><div class="k">Numbers (dashboards)<br>Inter, tabular figures</div><div style="font-family:var(--font-head);font-weight:800;font-size:28px;color:var(--navy);font-variant-numeric:tabular-nums">1,284 <span style="font-size:14px;color:var(--ok);font-weight:700">▲ 12.4%</span></div></div>
+    </div>
+  </section>
+
+  <!-- Login example -->
+  <section>
+    <h2>Example: login screen with the brand applied</h2>
+    <p>Desktop or web layout and a mobile layout. HR accounts are created by Admin, so the only sign-up link is for candidates.</p>
+    <div class="device">
+      <div class="browserbar"><span></span><span></span><span></span></div>
+      <div class="login">
+        <div class="brand">
+          <svg class="bridge mark on-dark" width="420" height="420"><use href="#mark"/></svg>
+          <div class="mark on-dark wordmark">
+            <svg width="46" height="46"><use href="#mark"/></svg>
+            <div class="wm-text"><div class="l1" style="font-size:24px">HR <b>HIRING</b></div><div class="l2" style="font-size:9.5px">MANAGEMENT SYSTEM</div></div>
+          </div>
+          <div>
+            <h3>Connecting organizations with exceptional talent.</h3>
+            <p>One platform for the whole recruitment lifecycle, from hiring requests and approvals to interviews and the final offer.</p>
+          </div>
+          <div class="stats"><div><strong>Requests</strong>OD &amp; Training review</div><div><strong>Pipeline</strong>Stage-by-stage tracking</div><div><strong>Insights</strong>Real-time reports</div></div>
+        </div>
+        <div class="form">
+          <h4>Welcome back</h4>
+          <div class="sub">Sign in to your account to continue.</div>
+          <div class="field"><label>Email address</label><div class="input focus">name@company.com</div></div>
+          <div class="field"><label>Password</label><div class="input">••••••••••</div></div>
+          <div class="row"><span class="chk"><i></i>Remember me</span><a href="#">Forgot password?</a></div>
+          <div class="btn">Sign in</div>
+          <div class="note">Looking for a job? <a href="#">Create a candidate account</a></div>
+          <div class="hint"><span style="color:var(--blue);font-weight:800">i</span><span>HR and Admin accounts are provided by your system administrator. You are taken to your own dashboard after you sign in.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:28px"></div>
+    <div class="side">
+      <div class="phone"><div class="screen">
+        <div class="hero">
+          <div class="mark on-dark wordmark" style="gap:10px">
+            <svg width="38" height="38"><use href="#mark"/></svg>
+            <div class="wm-text"><div class="l1" style="font-size:19px">HR <b>HIRING</b></div><div class="l2" style="font-size:7.5px;margin-top:5px">MANAGEMENT SYSTEM</div></div>
+          </div>
+          <div style="font-family:var(--font-head);font-weight:800;font-size:21px;margin-top:26px;line-height:1.25">Your next career move starts here.</div>
+        </div>
+        <div class="body">
+          <div class="field"><label>Email</label><div class="input focus">name@email.com</div></div>
+          <div class="field"><label>Password</label><div class="input">••••••••</div></div>
+          <div class="row" style="margin:0 0 16px"><span></span><a href="#">Forgot password?</a></div>
+          <div class="btn">Sign in</div>
+          <div class="note" style="margin-top:16px">New here? <a href="#">Create account</a></div>
+        </div>
+      </div></div>
+      <div style="max-width:380px;display:grid;gap:14px">
+        <div class="rule"><h5>Usage rules</h5><ul>
+          <li>Minimum clear space around the logo: the height of one “head” circle.</li>
+          <li>Minimum size: 24 px for the icon, 120 px wide for the horizontal lockup.</li>
+          <li>Do not recolor, rotate, stretch, or add shadows or effects to the symbol.</li>
+          <li>Use teal sparingly, for accents and positive states only.</li>
+        </ul></div>
+        <div class="rule"><h5>Files delivered</h5><ul>
+          <li><code>branding/logo-horizontal-light.svg</code></li>
+          <li><code>branding/logo-horizontal-dark.svg</code></li>
+          <li><code>branding/logo-icon.svg</code></li>
+          <li><code>branding/app-icon.svg</code></li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Phase 0 deliverable. No application code has been modified. Implementation begins only after the logo is explicitly approved.</footer>
+</div>
+</body>
+</html>
