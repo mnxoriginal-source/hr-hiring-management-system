@@ -17,6 +17,16 @@ One hiring workflow from request to onboarding: HR raises a hiring request, the 
 | [AUDIT_REPORT.md](AUDIT_REPORT.md) | The audit of the original project |
 | [branding/](branding/) | The approved logo (do not modify) |
 
+## One click: run everything and share a public link
+
+Double-click **`START_HR_HIRING.cmd`**. It opens three windows: the API (Production mode, reachable only from this PC), the website server (`tools/serve.js`, which also forwards `/api` to the API), and a Cloudflare quick tunnel. The launcher prints the public `https://….trycloudflare.com` link, copies it to the clipboard, saves it in `PUBLIC_LINK.txt` and opens it.
+
+* Anyone, on a phone or a computer, can use the system from that link while the three windows stay open. Close them to stop.
+* The link changes every time you start. A permanent address needs a Cloudflare account with a domain (named tunnel) or real hosting (`docs/SETUP.md`, section 6).
+* Needs on this PC: .NET 10 SDK, SQL Server, Node.js, `cloudflared`, and Flutter only if `build/web` is missing.
+* The login-token signing key is generated once in `%LOCALAPPDATA%\HRHiring\jwt.key` and never committed.
+* The Android APK has a fixed server address, so phones should use the public link in the browser. The web app is fully responsive.
+
 Quick start (development):
 
 ```powershell
