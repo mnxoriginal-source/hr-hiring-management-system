@@ -15,13 +15,27 @@
   <link rel="manifest" href="manifest.json">
   <style>
     html, body { margin: 0; height: 100%; background: #F4F7FB; }
-    #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-    #boot img { width: 72px; height: 72px; opacity: .9; }
+    #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #42506A; text-align: center; padding: 24px; }
+    #boot img { width: 72px; height: 72px; }
+    #boot .bar { width: 180px; height: 4px; border-radius: 2px; background: #DCE4F0; overflow: hidden; }
+    #boot .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: #1E6BFF; animation: slide 1.2s ease-in-out infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-reduced-motion: reduce) { #boot .bar i { animation: none; width: 100%; opacity: .5; } }
+    #boot p { margin: 0; font-size: 14px; line-height: 1.6; }
+    #boot .slow { display: none; font-size: 13px; color: #6B7A93; }
   </style>
 </head>
 <body>
-  <div id="boot"><img src="icons/Icon-192.png" alt="HR Hiring is loading"></div>
+  <div id="boot" role="status" aria-live="polite">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="bar"><i></i></div>
+    <p>Loading HR Hiring…<br><span dir="rtl" lang="ar">جاري التحميل…</span></p>
+    <p class="slow" id="boot-slow">The first visit downloads the app, so it can take a little while.<br>
+      <span dir="rtl" lang="ar">أول مرة بياخد وقت أطول شوية عشان التطبيق بيتحمّل.</span></p>
+  </div>
   <script>
+    setTimeout(function () { var s = document.getElementById('boot-slow'); if (s) s.style.display = 'block'; }, 4000);
     window.addEventListener('flutter-first-frame', function () {
       var b = document.getElementById('boot'); if (b) b.remove();
     });
