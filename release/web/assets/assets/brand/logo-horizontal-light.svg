@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" width="680" height="128" role="img" aria-label="HR Hiring Management System">
+  <g transform="translate(4 4) scale(1.1667)">
+    <polygon points="15,33.8 33,21.2 33,29.2 15,41.8" fill="#14C8A8"/>
+    <circle cx="14" cy="9" r="5" fill="#0A1F44"/>
+    <rect x="9" y="17" width="10" height="27" rx="5" fill="#0A1F44"/>
+    <circle cx="34" cy="9" r="5" fill="#1E6BFF"/>
+    <rect x="29" y="17" width="10" height="27" rx="5" fill="#1E6BFF"/>
+  </g>
+  <text x="74" y="34" font-family="'Plus Jakarta Sans','Inter','Segoe UI',Arial,sans-serif" font-size="27" font-weight="800" letter-spacing="-0.5" fill="#0A1F44">HR <tspan fill="#1E6BFF">HIRING</tspan></text>
+  <text x="75" y="53" font-family="'Inter','Segoe UI',Arial,sans-serif" font-size="10.5" font-weight="600" letter-spacing="3.2" fill="#64748B">MANAGEMENT SYSTEM</text>
+</svg>

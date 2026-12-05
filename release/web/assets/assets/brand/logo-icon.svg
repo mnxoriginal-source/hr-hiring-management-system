@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="256" height="256" role="img" aria-label="HR Hiring Management System icon">
+  <!-- Rising bridge: the connection between company and candidate, and career growth -->
+  <polygon points="15,33.8 33,21.2 33,29.2 15,41.8" fill="#14C8A8"/>
+  <!-- Left person: the organization -->
+  <circle cx="14" cy="9" r="5" fill="#0A1F44"/>
+  <rect x="9" y="17" width="10" height="27" rx="5" fill="#0A1F44"/>
+  <!-- Right person: the candidate -->
+  <circle cx="34" cy="9" r="5" fill="#1E6BFF"/>
+  <rect x="29" y="17" width="10" height="27" rx="5" fill="#1E6BFF"/>
+</svg>

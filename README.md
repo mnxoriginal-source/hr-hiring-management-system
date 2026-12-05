@@ -19,13 +19,44 @@ One hiring workflow from request to onboarding: HR raises a hiring request, the 
 
 ## One click: run everything and share a public link
 
-Double-click **`START_HR_HIRING.cmd`**. It opens three windows: the API (Production mode, reachable only from this PC), the website server (`tools/serve.js`, which also forwards `/api` to the API), and a Cloudflare quick tunnel. The launcher prints the public `https://….trycloudflare.com` link, copies it to the clipboard, saves it in `PUBLIC_LINK.txt` and opens it.
+Double-click **`START_HR_HIRING.cmd`**. It works on this PC or a brand-new one:
 
-* Anyone, on a phone or a computer, can use the system from that link while the three windows stay open. Close them to stop.
+1. Checks for the .NET SDK (10 or newer), Node.js and `cloudflared`. If any is missing it asks once (`Y`) and installs it with `winget`.
+2. Finds a SQL Server on the PC: the default instance (`.`), `.\SQLEXPRESS` or LocalDB, starting its service if needed. If there is none it offers to install SQL Server 2022 Express. The chosen server is remembered in `%LOCALAPPDATA%\HRHiring\sql-server.txt`; set `HRHIRING_SQL` to force one.
+3. Starts the API (Production, reachable only from this PC). The API creates or updates the `HRHiringManagementDB` database by itself.
+4. If the database has no Admin yet (a new PC), the first Admin is created from a login generated once on this PC. It is saved in **`ADMIN_LOGIN.txt`** (opened in Notepad, never committed). The Admin chooses a new password at first sign-in. An existing Admin is never changed.
+5. Starts the website server (`tools/serve.js`: the web app, `/api` forwarding and the Android app download) and a Cloudflare quick tunnel.
+6. Prints the links, saves them in `PUBLIC_LINK.txt`, copies the website link and opens it:
+   * **Website:** `https://….trycloudflare.com` (any phone or computer)
+   * **Android app:** `https://….trycloudflare.com/HR-Hiring.apk`
+
+Notes:
+
+* The three server windows must stay open. Close them to stop.
 * The link changes every time you start. A permanent address needs a Cloudflare account with a domain (named tunnel) or real hosting (`docs/SETUP.md`, section 6).
-* Needs on this PC: .NET 10 SDK, SQL Server, Node.js, `cloudflared`, and Flutter only if `build/web` is missing.
+* Flutter is not needed to run the system: a ready-made web app is in `release/web` and the Android app in `release/HR-Hiring.apk`. The launcher uses a newer local Flutter build (`build/web`) when there is one.
+* **Phone app:** on first open it asks for the server. Tap *Connect to server*, paste the website link and tap *Connect*. When the link changes, tap the server button at the top of the sign-in screen and paste the new one.
 * The login-token signing key is generated once in `%LOCALAPPDATA%\HRHiring\jwt.key` and never committed.
-* The Android APK has a fixed server address, so phones should use the public link in the browser. The web app is fully responsive.
+* **Moving to another PC keeps no accounts or data by itself:** they live in SQL Server, not in this folder. To keep them, back up the database on the old PC and restore it on the new one, and copy `App_Data` (uploaded CVs):
+
+  ```powershell
+  sqlcmd -S . -E -Q "BACKUP DATABASE HRHiringManagementDB TO DISK='HRHiring.bak'"
+  ```
+  ```powershell
+  sqlcmd -S . -E -Q "RESTORE DATABASE HRHiringManagementDB FROM DISK='HRHiring.bak'"
+  ```
+  Without a restore, the new PC starts with an empty database and a new Admin (step 4).
+
+### Updating the ready-made app files
+
+After changing the Flutter app:
+
+```powershell
+cd flutter_application_3\flutter_application_3
+flutter build web --release --dart-define=API_SAME_ORIGIN=true
+flutter build apk --release
+```
+Then copy `build\web` to `release\web` and `build\app\outputs\flutter-apk\app-release.apk` to `release\HR-Hiring.apk`.
 
 Quick start (development):
 

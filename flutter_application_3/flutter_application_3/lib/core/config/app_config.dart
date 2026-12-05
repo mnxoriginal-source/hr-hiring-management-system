@@ -16,8 +16,15 @@ class AppConfig {
   /// (the bundled server in tools/serve.js forwards /api to the backend). Used for the public link.
   static const bool _sameOrigin = bool.fromEnvironment('API_SAME_ORIGIN');
 
+  /// Server chosen in the app (phone/desktop) and saved on the device; see ServerSettings.
+  static String? serverOverride;
+
+  /// A release app with no built-in address must be told which server to use.
+  static bool get needsServer => !kIsWeb && kReleaseMode && _defined.isEmpty && serverOverride == null;
+
   static String get apiBaseUrl {
     if (kIsWeb && _sameOrigin) return Uri.base.origin;
+    if (!kIsWeb && serverOverride != null) return serverOverride!;
     if (_defined.isNotEmpty) return _defined.endsWith('/') ? _defined.substring(0, _defined.length - 1) : _defined;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:5188';
     return 'http://localhost:5188';

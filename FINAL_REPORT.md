@@ -127,7 +127,7 @@ Details: `docs/ARCHITECTURE.md`.
 | Platform | Status |
 |---|---|
 | Web | ✅ Release build compiles, and the app was used in a browser against the live API |
-| Android | 🟡 The release APK builds (61.0 MB, signed with the debug key). It was never installed or run on a device or emulator. |
+| Android | 🟡 The release APK builds (62 MB, signed with the debug key) and is in `release/HR-Hiring.apk`, downloadable from the public link at `/HR-Hiring.apk`. On first open it asks for the server link (saved on the phone). It was never installed or run on a device or emulator. |
 | iOS | 🟡 / ⛔ iOS configuration is done: display name, local-networking ATS exception and the app icon set. Building needs a Mac with Xcode, which is not available here. Never built or run. |
 
 ## 7. Implemented user workflows

@@ -37,6 +37,22 @@ http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://x').pathname;
   if (pathname.startsWith('/api/') || pathname === '/api' || pathname === '/health') return proxy(req, res);
 
+  // The Android app, so a phone can download it straight from the public link.
+  if (pathname === '/HR-Hiring.apk') {
+    const apk = path.join(__dirname, '..', 'release', 'HR-Hiring.apk');
+    return fs.stat(apk, (e, st) => {
+      if (e) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('The Android app has not been built yet.'); }
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Length': st.size,
+        'Content-Disposition': 'attachment; filename="HR-Hiring.apk"',
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      fs.createReadStream(apk).pipe(res);
+    });
+  }
+
   let file;
   try { file = path.join(root, decodeURIComponent(pathname)); } catch { res.writeHead(400); return res.end(); }
   if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }

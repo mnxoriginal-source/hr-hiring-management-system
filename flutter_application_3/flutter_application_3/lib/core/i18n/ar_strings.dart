@@ -1,6 +1,14 @@
 // Arabic translations. The key is the exact English text passed to tr(); {0}, {1}… are placeholders.
 // A missing key falls back to English, so the app never shows an empty label.
 const Map<String, String> arStrings = {
+  // Phone app: server link
+  'Connect to server': 'الاتصال بالخادم',
+  'Server link': 'رابط الخادم',
+  'Paste': 'لصق',
+  'Connect': 'اتصال',
+  'Enter the server link': 'أدخل رابط الخادم',
+  'Could not reach this server. Check the link and that the computer is running.': 'تعذّر الوصول إلى هذا الخادم. تأكد من الرابط ومن أن الكمبيوتر يعمل.',
+  'Paste the link shown by the launcher on the computer (for example https://name.trycloudflare.com).': 'الصق الرابط الذي يظهره ملف التشغيل على الكمبيوتر (مثل https://name.trycloudflare.com).',
   // Navigation, shell and appearance
   'Overview': 'نظرة عامة',
   'HR team': 'فريق الموارد البشرية',

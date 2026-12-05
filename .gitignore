@@ -28,3 +28,4 @@ _original_backup/
 
 # Local test logins (passwords, never commit)
 TEST_LOGINS.txt
+ADMIN_LOGIN.txt

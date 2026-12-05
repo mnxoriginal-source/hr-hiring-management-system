@@ -1,10 +1,13 @@
 import '../../core/i18n/tr.dart';
+import '../../core/config/app_config.dart';
+import '../../core/config/server_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
+import '../../core/router/app_router.dart' show homeFor;
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appearance_buttons.dart';
 import '../../core/widgets/brand.dart';
@@ -40,7 +43,7 @@ class AuthLayout extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 960;
     final form = Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        padding: const EdgeInsets.fromLTRB(24, 60, 24, 32),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -68,6 +71,7 @@ class AuthLayout extends StatelessWidget {
             child: wide ? Row(children: [const Expanded(flex: 5, child: _BrandPanel()), Expanded(flex: 6, child: form)]) : form,
           ),
           const PositionedDirectional(top: 8, end: 12, child: AppearanceButtons()),
+          if (ServerSettings.editable) const PositionedDirectional(top: 8, start: 12, child: ServerButton()),
         ]),
       ),
     );
@@ -233,6 +237,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   String? _error;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A freshly installed phone app does not know the server yet: ask for the link first.
+    if (AppConfig.needsServer) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mounted && await showServerDialog(context, ref) && mounted) setState(() {});
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -591,7 +606,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       await ref.read(sessionProvider.notifier).changePassword(_current.text, _next.text);
       if (!mounted) return;
       showToast(context, tr('Password changed. Other sessions were signed out.'));
-      if (!forced && context.canPop()) context.pop();
+      if (forced) {
+        // First sign-in with a temporary password: go straight to the user's own home page.
+        context.go(homeFor(ref.read(sessionProvider)));
+      } else if (context.canPop()) {
+        context.pop();
+      }
     } catch (e) {
       setState(() => _error = errorMessage(e));
     } finally {
